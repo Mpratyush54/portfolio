@@ -136,31 +136,6 @@ h2 {
   color: #a8adbd;
   font-size: 13px;
 }
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 28px;
-}
-.filters button {
-  min-height: 40px;
-  padding: 8px 14px;
-  border: 1px solid #2a2b35;
-  border-radius: 8px;
-  background: transparent;
-  color: #c0c6d5;
-  font:
-    600 13px 'Outfit',
-    system-ui,
-    sans-serif;
-  cursor: pointer;
-}
-.filters button.active,
-.filters button:hover {
-  background: #15151e;
-  color: #fff;
-  border-color: #3b3c49;
-}
 .note {
   color: #a8adbd;
   font-size: 13px;
@@ -362,6 +337,36 @@ h2 {
   font-size: 28px;
 }
 
+/* Group headings */
+.group-heading {
+  margin: 0 0 16px;
+  color: #a9adbc;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.group-intro {
+  margin-bottom: 18px;
+}
+.group-intro .group-heading {
+  margin-bottom: 6px;
+}
+.group-intro p {
+  margin: 0;
+  color: #a3a9ba;
+  font-size: 14px;
+}
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 48px;
+}
+.product-grid .feature-card h3 {
+  font-size: 20px;
+}
+
 /* Mid-list call to action */
 .inline-cta {
   display: flex;
@@ -382,14 +387,6 @@ h2 {
 }
 
 /* Remaining projects */
-.more-heading {
-  margin: 0 0 16px;
-  color: #a9adbc;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
 .compact-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -548,7 +545,8 @@ footer a:hover {
   .process-list {
     grid-template-columns: 1fr 1fr;
   }
-  .compact-grid {
+  .compact-grid,
+  .product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .lead-card {
@@ -580,7 +578,8 @@ footer a:hover {
     align-items: flex-start;
   }
   .featured-grid,
-  .compact-grid {
+  .compact-grid,
+  .product-grid {
     grid-template-columns: 1fr;
   }
   .feature-card .card-body,

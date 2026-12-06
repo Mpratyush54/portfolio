@@ -22,6 +22,10 @@ export interface Deployment {
 export interface Project {
     _id?: string;
     title: string;
+    /** Who the work was built for; set only for client work. */
+    client?: string;
+    /** A product I build and run myself. */
+    product?: boolean;
     shortDescription: string;
     fullDescription: string;
     features: string[];

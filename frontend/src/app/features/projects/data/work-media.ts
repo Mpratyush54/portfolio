@@ -11,6 +11,12 @@ export type WorkMedia = {
 
 function keyFor(project: Project): string {
   const title = project.title.toLowerCase();
+  if (title.includes('ovieracore')) return 'ovieracore';
+  if (title.includes('pure path')) return 'purepath';
+  if (title.includes('cairn')) return 'cairn';
+  if (title.includes('invigil')) return 'invigil';
+  if (title.includes('nexus')) return 'nexus';
+  if (title.includes('dive into self')) return 'diveintoself';
   if (title.includes('classstream')) return 'classstream';
   if (title.includes('paas') || title.includes('multi-sdk') || title.startsWith('platform —') || title.startsWith('platform -')) {
     return 'platform';
@@ -19,7 +25,7 @@ function keyFor(project: Project): string {
   if (title.includes('caps automation')) return 'caps-automation';
   if (title.includes('phone proctor') || title.includes('exam')) return 'phone-proctor';
   if (title.includes('ambue')) return 'ambue';
-  if (title.includes('vision') || title.includes('path')) return 'vision-you';
+  if (title.includes('vision') || title.includes('pathfinder')) return 'vision-you';
   if (title.includes('caps kengeri') || title.includes('club website')) return 'caps-kengeri';
   if (title.includes('recalibrate')) return 'recalibrate';
   if (title.includes('battery')) return 'battery';
@@ -494,9 +500,36 @@ const STEPS: Record<string, { label: string; description: string }[]> = {
 };
 
 const MEDIA: Record<string, Omit<WorkMedia, 'mermaid' | 'steps'>> = {
+  ovieracore: {
+    image: '/images/work/ovieracore-live.jpg',
+    gallery: ['/images/work/ovieracore-live.jpg'],
+  },
+  purepath: {
+    image: '/images/work/purepath-live.jpg',
+    gallery: ['/images/work/purepath-live.jpg'],
+  },
+  cairn: {
+    image: '/images/work/cairn-live.jpg',
+    gallery: ['/images/work/cairn-live.jpg', '/images/work/platform-page.png', '/images/work/platform-hero.jpg'],
+    poster: '/images/work/platform-overview-poster.jpg',
+    video: '/videos/work/platform-overview.mp4',
+  },
+  invigil: {
+    image: '/images/work/invigil-live.jpg',
+    gallery: ['/images/work/invigil-live.jpg'],
+  },
+  nexus: {
+    image: '/images/work/nexus-live.jpg',
+    gallery: ['/images/work/nexus-live.jpg'],
+  },
+  diveintoself: {
+    image: '/images/work/diveintoself-live.jpg',
+    gallery: ['/images/work/diveintoself-live.jpg'],
+  },
   platform: {
-    image: '/images/work/platform-page.png',
+    image: '/images/work/platform-live.jpg',
     gallery: [
+      '/images/work/platform-live.jpg',
       '/images/work/platform-page.png',
       '/images/work/platform-scroll.png',
       '/images/work/platform-hero.jpg',
@@ -505,8 +538,9 @@ const MEDIA: Record<string, Omit<WorkMedia, 'mermaid' | 'steps'>> = {
     video: '/videos/work/platform-overview.mp4',
   },
   classstream: {
-    image: '/images/work/classstream-hero.png',
+    image: '/images/work/classstream-live.jpg',
     gallery: [
+      '/images/work/classstream-live.jpg',
       '/images/work/classstream-hero.png',
       '/screenshots/classstream-login.jpg',
       '/images/work/classstream-page.png',
@@ -514,20 +548,23 @@ const MEDIA: Record<string, Omit<WorkMedia, 'mermaid' | 'steps'>> = {
     ],
   },
   'caps-automation': {
-    image: '/images/work/caps-automation-hero.png',
+    image: '/images/work/caps-automation-live.jpg',
     gallery: [
+      '/images/work/caps-automation-live.jpg',
       '/images/work/caps-automation-hero.png',
       '/images/work/caps-automation-page.png',
       '/images/work/caps-login.png',
     ],
   },
   'vision-you': {
-    image: '/images/work/vision-you-hero.png',
-    gallery: ['/images/work/vision-you-hero.png'],
+    image: '/images/work/vision-you-live.jpg',
+    gallery: [
+      '/images/work/vision-you-live.jpg','/images/work/vision-you-hero.png'],
   },
   'caps-kengeri': {
-    image: '/images/work/caps-kengeri-hero.png',
-    gallery: ['/images/work/caps-kengeri-hero.png', '/images/work/caps-kengeri-page.png'],
+    image: '/images/work/caps-kengeri-live.jpg',
+    gallery: [
+      '/images/work/caps-kengeri-live.jpg','/images/work/caps-kengeri-hero.png', '/images/work/caps-kengeri-page.png'],
   },
   recalibrate: {
     image: '/screenshots/rf-filled.jpg',

@@ -6,11 +6,14 @@
     } @else if (project(); as p) {
       <section class="intro">
         <a routerLink="/work" class="text-link">← All work</a>
-        <p class="eyebrow">{{ kindLabel(p) }} · {{ p.category }}</p>
+        <p class="eyebrow">{{ p.client ? 'Built for ' + p.client : kindLabel(p) }}</p>
         <h1>{{ p.title }}</h1>
         <p class="lead">{{ p.shortDescription }}</p>
         @if (p.tags.length) {
           <p class="stack">{{ p.tags.slice(0, 8).join(' · ') }}</p>
+        }
+        @if (p.link) {
+          <a class="visit-live" [href]="p.link" target="_blank" rel="noopener">Visit the live site ↗</a>
         }
       </section>
 

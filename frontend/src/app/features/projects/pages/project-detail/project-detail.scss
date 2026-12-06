@@ -217,3 +217,17 @@ aside p {
     gap: 28px;
   }
 }
+
+.visit-live {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 10px 16px;
+  border: 1px solid #3b3d4c;
+  border-radius: 8px;
+  color: #f3f4f8;
+  font-weight: 600;
+  font-size: 14px;
+}
+.visit-live:hover {
+  background: #15151e;
+}

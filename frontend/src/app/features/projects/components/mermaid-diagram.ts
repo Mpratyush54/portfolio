@@ -1,6 +1,8 @@
 import { Component, ElementRef, Input, OnChanges, afterNextRender, inject } from '@angular/core';
 
 let mermaidReady = false;
+// Shared across instances: mermaid.render needs page-unique ids.
+let renderSeq = 0;
 
 @Component({
   selector: 'app-mermaid-diagram',
@@ -21,10 +23,19 @@ let mermaidReady = false;
       .mermaid-frame:empty {
         display: none;
       }
+      /* Shrink wide diagrams to the frame instead of hiding most of them
+         behind a horizontal scrollbar. Phones keep a readable minimum and scroll. */
       :host ::ng-deep svg {
         display: block;
-        min-width: 920px;
+        width: 100%;
+        max-width: 100%;
         height: auto;
+        margin: 0 auto;
+      }
+      @media (max-width: 720px) {
+        :host ::ng-deep svg {
+          min-width: 680px;
+        }
       }
       :host ::ng-deep .nodeLabel,
       :host ::ng-deep .cluster-label,
@@ -68,7 +79,7 @@ export class MermaidDiagramComponent implements OnChanges {
           fontSize: 16,
           flowchart: {
             htmlLabels: true,
-            useMaxWidth: false,
+            useMaxWidth: true,
             nodeSpacing: 48,
             rankSpacing: 72,
             padding: 20,
@@ -88,7 +99,7 @@ export class MermaidDiagramComponent implements OnChanges {
         });
         mermaidReady = true;
       }
-      const id = `arch-${token.toString(36)}`;
+      const id = `arch-${(++renderSeq).toString(36)}`;
       const { svg } = await mermaid.render(id, this.chart);
       if (token === this.seq) frame.innerHTML = svg;
     } catch {

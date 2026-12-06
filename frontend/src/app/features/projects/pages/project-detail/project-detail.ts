@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
@@ -16,7 +16,8 @@ import { MermaidDiagramComponent } from '../../components/mermaid-diagram';
   templateUrl: './project-detail.html',
   styleUrl: './project-detail.scss',
 })
-export class ProjectDetailComponent implements OnInit {
+export class ProjectDetailComponent implements OnInit, OnDestroy {
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private api = inject(ApiService);
@@ -51,6 +52,17 @@ export class ProjectDetailComponent implements OnInit {
       }
     }
     this.loading.set(false);
+  }
+
+  // Safari can keep a removed <video> playing until it is garbage collected,
+  // so stop and unload it explicitly when leaving the page.
+  ngOnDestroy() {
+    this.host.nativeElement.querySelectorAll('video').forEach((video) => {
+      video.pause();
+      video.removeAttribute('src');
+      video.querySelectorAll('source').forEach((source) => source.remove());
+      video.load();
+    });
   }
 
   private setProject(row: Project) {

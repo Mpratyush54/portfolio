@@ -29,51 +29,35 @@ function keyFor(project: Project): string {
 const DIAGRAMS: Record<string, string> = {
   platform: `flowchart TB
     subgraph sdks [Application SDKs]
-      NodeSDK["Node SDK"]
-      PySDK["Python SDK"]
-      NgSDK["Angular SDK"]
-      ReactSDK["React SDK"]
+      direction LR
+      NodeSDK["Node SDK"] ~~~ PySDK["Python SDK"] ~~~ NgSDK["Angular SDK"] ~~~ ReactSDK["React SDK"]
     end
     subgraph plane [Control plane]
-      Portal["Angular portal"]
-      API["Express API"]
-      Docs["In-portal docs"]
+      direction LR
+      Docs["In-portal docs"] --> Portal["Angular portal"] --> API["Express API"]
     end
     subgraph identity [Identity]
-      OAuth["OAuth2 proxy"]
-      JWT["Passwordless JWT"]
-    end
-    subgraph gitops [GitOps on k3s]
-      Git["Git push"]
-      Argo["ArgoCD"]
-      Helm["Helm"]
-      Preview["Preview URL"]
+      direction TB
+      OAuth["OAuth2 proxy"] --> JWT["Passwordless JWT"]
     end
     subgraph data [Managed data]
-      PG["Postgres"]
-      Mongo["Mongo"]
-      Redis["Redis"]
-      MinIO["MinIO"]
+      direction TB
+      PG["Postgres"] ~~~ Mongo["Mongo"] ~~~ Redis["Redis"] ~~~ MinIO["MinIO"]
     end
     subgraph obs [Observability]
-      Prom["Prometheus"]
-      Graf["Grafana"]
+      direction TB
+      Prom["Prometheus"] --> Graf["Grafana"]
       Loki["Loki"]
     end
-    NodeSDK --> API
-    PySDK --> API
-    NgSDK --> API
-    ReactSDK --> API
-    Portal --> API
-    Docs --> Portal
-    API --> OAuth --> JWT
-    API --> PG
-    API --> Mongo
-    API --> Redis
-    API --> MinIO
-    Git --> Argo --> Helm --> Preview
-    API --> Prom --> Graf
-    API --> Loki`,
+    subgraph gitops [GitOps on k3s]
+      direction LR
+      Git["Git push"] --> Argo["ArgoCD"] --> Helm["Helm"] --> Preview["Preview URL"]
+    end
+    gitops ~~~ sdks
+    sdks --> plane
+    plane --> identity
+    plane --> data
+    plane --> obs`,
   classstream: `flowchart TB
     subgraph clients [Clients]
       PWA["Angular PWA"]
@@ -142,64 +126,37 @@ const DIAGRAMS: Record<string, string> = {
     API --> DB`,
   'caps-automation': `flowchart TB
     subgraph surfaces [Surfaces]
-      PWA["React PWA"]
-      MCP["Remote MCP clients"]
-      Verify["Public certificate verify"]
+      direction LR
+      PWA["React PWA"] ~~~ MCP["Remote MCP clients"] ~~~ Verify["Public certificate verify"]
     end
     subgraph api [Express API]
-      REST["REST routes"]
-      AuthN["JWT Google and API keys"]
-      RBAC["Volunteer to Super Admin"]
-      IO["Socket.IO"]
-      Mount["MCP Streamable HTTP"]
+      direction LR
+      REST["REST routes"] --> AuthN["JWT Google and API keys"] --> RBAC["Volunteer to Super Admin"]
+      IO["Socket.IO"] ~~~ Mount["MCP Streamable HTTP"]
     end
     subgraph domain [Domain services]
-      Events["Events registrations forms"]
-      Cert["Certificate templates"]
-      Reports["Weekly period session RAG"]
-      Coord["Worklog MOMs inventory"]
-      Mail["SMTP and email templates"]
+      direction LR
+      Events["Events registrations forms"] ~~~ Cert["Certificate templates"] ~~~ Reports["Weekly period session RAG"]
+      Coord["Worklog MOMs inventory"] ~~~ Mail["SMTP and email templates"]
     end
     subgraph jobs [Workers]
-      RegW["Registration worker"]
-      NotifW["Notification worker"]
-      PhotoW["Photo sync"]
-      ReportW["Report scheduler"]
-      GoogleW["Google token renew"]
+      direction LR
+      RegW["Registration worker"] ~~~ NotifW["Notification worker"] ~~~ PhotoW["Photo sync"]
+      ReportW["Report scheduler"] ~~~ GoogleW["Google token renew"]
     end
     subgraph data [Data plane]
-      Mongo["MongoDB"]
-      Redis["Redis"]
-      Drive["Google Drive and Sheets"]
-      Files["Uploads and templates"]
+      direction LR
+      Mongo["MongoDB"] ~~~ Redis["Redis"] ~~~ Drive["Google Drive and Sheets"] ~~~ Files["Uploads and templates"]
     end
-    subgraph cluster [Ops]
-      K8s["Kubernetes"]
-      Inf["Infisical"]
+    subgraph ops [Ops]
+      direction LR
+      Inf["Infisical"] --> K8s["Kubernetes"]
     end
-    PWA --> REST
-    PWA --> IO
-    MCP --> Mount
-    Verify --> REST
-    REST --> AuthN --> RBAC
-    REST --> Events
-    REST --> Cert
-    REST --> Reports
-    REST --> Coord
-    REST --> Mail
-    Mount --> Events
-    Mount --> Reports
-    Events --> RegW
-    Events --> NotifW
-    Events --> PhotoW
-    Reports --> ReportW
-    Drive --> GoogleW
-    REST --> Mongo
-    IO --> Redis
-    Cert --> Files
-    PhotoW --> Drive
-    K8s --> REST
-    Inf --> K8s`,
+    surfaces --> api
+    ops --> api
+    api --> domain
+    domain --> jobs
+    jobs --> data`,
   'phone-proctor': `flowchart TB
     subgraph device [Exam phone]
       Cam["Camera frames"]

@@ -796,3 +796,10 @@
   font-size: 0.95rem;
   color: var(--text-soft);
 }
+
+// Large monitors: scale the pitch so it doesn't shrink into a corner.
+@media (min-width: 1900px) and (min-height: 950px) {
+  .pitch {
+    zoom: 1.2;
+  }
+}

@@ -25,9 +25,19 @@
   .robot-stage,
   .side-rail,
   .now-playing,
-  .hud-right,
-  .ask-row {
+  .hud-right {
     display: none !important;
+  }
+
+  // Phones keep one way into the chat: the guided quote.
+  .ask-row {
+    display: flex;
+    margin-top: 14px;
+  }
+
+  .ask-row .ask-label,
+  .ask-row .chip:not(:first-child) {
+    display: none;
   }
 
   .hud {

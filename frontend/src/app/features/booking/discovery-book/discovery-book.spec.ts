@@ -2,6 +2,7 @@ import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { DiscoveryBookComponent } from './discovery-book';
 import { AnalyticsService } from '../../../core/analytics/analytics.service';
 
@@ -30,6 +31,7 @@ describe('Discovery checkout', () => {
         { provide: ChangeDetectorRef, useValue: { markForCheck() {} } },
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: AnalyticsService, useValue: { track: () => Promise.resolve() } },
       ],
     });
@@ -118,6 +120,23 @@ describe('Discovery checkout', () => {
     expect(closed.selectedDate).toBe('');
     expect(closed.step).toBe('time');
     expect(fixture.nativeElement.querySelector('button.pay')).toBeNull();
+  });
+  it('falls back to a friendly contact-form route when booking times cannot load', async () => {
+    const fixture = TestBed.createComponent(DiscoveryBookComponent);
+    fixture.detectChanges();
+    http
+      .expectOne((req) => req.url.endsWith('/bookings/slots'))
+      .flush({ error: 'down' }, { status: 503, statusText: 'Unavailable' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.textContent).not.toContain('Could not load');
+    expect(el.querySelector('.err')).toBeNull();
+    const cta = el.querySelector<HTMLAnchorElement>('.offline a.offline-primary')!;
+    expect(cta.textContent!.trim()).toBe('Get a free quote');
+    expect(cta.getAttribute('href')).toBe('/contact');
+    el.querySelector<HTMLButtonElement>('.offline-retry')!.click();
+    http.expectOne((req) => req.url.endsWith('/bookings/slots')).flush(component.cfg);
   });
   it('keeps the hidden spam field out of normal autofill and keyboard input', async () => {
     const fixture = TestBed.createComponent(DiscoveryBookComponent);

@@ -1,4 +1,5 @@
-import { PublicHeaderComponent } from '../../../shared/ui/public-header/public-header';
+import { PublicHeaderComponent, QUOTE_CTA } from '../../../shared/ui/public-header/public-header';
+import { SiteFooterComponent } from '../../../shared/ui/site-footer/site-footer';
 import { Title, Meta } from '@angular/platform-browser';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -11,11 +12,12 @@ import { BudEventsService } from '../../../core/shell/bud-events.service';
 @Component({
   selector: 'app-book',
   standalone: true,
-  imports: [CommonModule, RouterLink, DiscoveryBookComponent, PublicHeaderComponent],
+  imports: [CommonModule, RouterLink, DiscoveryBookComponent, PublicHeaderComponent, SiteFooterComponent],
   templateUrl: './book.html',
   styleUrl: './book.scss',
 })
 export class BookComponent {
+  readonly cta = QUOTE_CTA;
   constructor() {
     inject(Title).setTitle('Technical consultation | Pratyush Mishra');
     inject(Meta).updateTag({

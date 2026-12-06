@@ -1,25 +1,32 @@
 <div class="book-page">
-  <app-public-header active="book" context="technical consultation" />
+  <app-public-header active="book" />
 
   <main class="book-page-main">
     <div class="book-page-copy">
       <p class="eyebrow">Paid technical consultation</p>
-      <h1>Plan your next step.</h1>
+      <h1>Talk it through, one to one.</h1>
       <p class="lead">
-        A 30-minute, one-to-one session with Pratyush Mishra to discuss your project requirements,
-        backend architecture, deployment or AWS setup. You receive advice and a high-level action plan.
+        A 30-minute call with Pratyush Mishra about your requirements, architecture, deployment or
+        cloud setup. You leave with clear advice and a high-level plan.
       </p>
-      <p>Implementation is quoted after a pricing analysis — look at
-        <a routerLink="/work">past work</a> first. A consultation does not commit you to a project.
-        You can also <a routerLink="/contact">request a pricing analysis at no charge</a>.</p>
-      <p><a routerLink="/refunds">Cancellation and refunds</a> · <a routerLink="/terms">Service terms</a> · <a routerLink="/privacy">Privacy</a></p>
+      <div class="quote-alt">
+        <p class="quote-alt-title">Just want a price for a project?</p>
+        <p>
+          You don't need a call for that. Describe what you need and get a free written quote by
+          email.
+        </p>
+        <a routerLink="/contact" class="quote-alt-link">{{ cta }} →</a>
+      </div>
+      <p class="fine-print">
+        A consultation does not commit you to a project.
+        <a routerLink="/refunds">Cancellation and refunds</a> · <a routerLink="/terms">Service terms</a>
+        · <a routerLink="/privacy">Privacy</a>
+      </p>
     </div>
 
     <section class="book-page-card" aria-label="Book a technical consultation">
-      <app-discovery-book
-        (back)="goContact()"
-        (booked)="onBooked()"
-      ></app-discovery-book>
+      <app-discovery-book (back)="goContact()" (booked)="onBooked()"></app-discovery-book>
     </section>
   </main>
+  <app-site-footer [showCta]="false" />
 </div>

@@ -64,7 +64,9 @@ export class PrimaryNavigationComponent {
   navigate(key: 'home' | 'work' | 'about' | 'contact') {
     this.selected.emit(key);
     if (this.routed)
-      void this.router.navigateByUrl(key === 'home' ? '/' : '/' + key, { replaceUrl: true });
+      // Push a history entry so the browser Back button returns to the previous page
+      // instead of leaving the site.
+      void this.router.navigateByUrl(key === 'home' ? '/' : '/' + key);
   }
   @Input() active = 'home';
   @Input() variant: 'desktop' | 'mobile' = 'desktop';

@@ -73,7 +73,7 @@
 
 .book-page-copy {
   padding-top: 12px;
-  max-width: 36ch;
+  max-width: 44ch;
 
   .eyebrow {
     margin: 0 0 10px;
@@ -140,7 +140,52 @@
     border-radius: 18px;
   }
 }
-.book-page-copy > p:not(.eyebrow) { line-height:1.8; color:#b9c6d4; }
-.book-page-copy a { color:#c9e5f4; text-underline-offset:4px; }
-
-@media(max-width:900px) { .book-page { padding-bottom: calc(90px + env(safe-area-inset-bottom)); } }
+.book-page-copy a {
+  color: #c9e5f4;
+  text-underline-offset: 4px;
+}
+.quote-alt {
+  margin-top: 28px;
+  padding: 20px 22px;
+  border: 1px solid #2c2f3b;
+  border-radius: 14px;
+  background: #111219;
+  p {
+    margin: 0;
+    color: #b2bbcd;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .quote-alt-title {
+    margin-bottom: 4px;
+    color: #eef1f8;
+    font-weight: 600;
+    font-size: 15px;
+  }
+}
+.quote-alt-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #d3eaff;
+  color: #10131a !important;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  &:hover {
+    background: #e8f4ff;
+  }
+}
+.fine-print {
+  margin: 22px 0 0;
+  color: #8f9ab0;
+  font-size: 12.5px;
+  line-height: 1.8;
+  a {
+    white-space: nowrap;
+  }
+}

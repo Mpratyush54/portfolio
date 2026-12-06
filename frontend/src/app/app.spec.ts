@@ -40,20 +40,20 @@ describe('Page scrolling', () => {
     document.body.style.removeProperty('overflow');
   });
   it('keeps the fixed landing views in their own scroll containers', async () => {
-    await TestBed.inject(Router).navigateByUrl('/about');
+    await TestBed.inject(Router).navigateByUrl('/');
     expect(document.body.style.overflow).toBe('hidden');
     await TestBed.inject(Router).navigateByUrl('/projects/1');
     expect(document.body.style.overflow).toBe('hidden');
   });
   it('allows booking, admin and not-found pages to scroll', async () => {
-    for (const path of ['/book', '/work', '/contact', '/admin', '/404']) {
+    for (const path of ['/about', '/book', '/work', '/contact', '/admin', '/404']) {
       await TestBed.inject(Router).navigateByUrl(path);
       expect(document.body.style.overflow).not.toBe('hidden');
     }
   });
   it('updates body scrolling when the viewport crosses the mobile breakpoint', async () => {
     const viewport = TestBed.inject(ViewportService);
-    await TestBed.inject(Router).navigateByUrl('/about');
+    await TestBed.inject(Router).navigateByUrl('/');
     viewport.compact.set(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(document.body.style.overflow).not.toBe('hidden');

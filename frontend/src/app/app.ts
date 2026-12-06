@@ -55,7 +55,7 @@ export class App implements OnInit {
   private isShell(url: string): boolean {
     const path = pathOnly(url);
     return (
-      ['/', '/about', '/projects'].includes(path) ||
+      ['/', '/projects'].includes(path) ||
       path.startsWith('/projects/')
     );
   }

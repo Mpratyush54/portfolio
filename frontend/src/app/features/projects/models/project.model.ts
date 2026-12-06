@@ -28,6 +28,11 @@ export interface Project {
     product?: boolean;
     shortDescription: string;
     fullDescription: string;
+    caseStudy?: {
+      challenge: string;
+      built: string[];
+      outcome: string;
+    };
     features: string[];
     tags: string[];
     imageUrl?: string;

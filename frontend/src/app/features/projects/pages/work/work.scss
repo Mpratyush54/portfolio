@@ -24,18 +24,21 @@ button:focus-visible {
   outline: 2px solid #a8c5df;
   outline-offset: 4px;
 }
-main,
-footer {
+main {
   width: min(1240px, 100%);
   margin: 0 auto;
   padding-left: 40px;
   padding-right: 40px;
 }
 .intro {
-  padding: 64px 0 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 24px 56px;
+  padding: 36px 0 28px;
 }
 .eyebrow {
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   color: #a9adbc;
   font-size: 11px;
   font-weight: 600;
@@ -43,22 +46,18 @@ footer {
   letter-spacing: 0.12em;
 }
 h1 {
-  max-width: 1000px;
-  margin: 0 0 24px;
-  font-size: clamp(2.25rem, 4.8vw, 3.8rem);
-  line-height: 1.14;
-  letter-spacing: -0.045em;
+  margin: 0;
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
   font-weight: 700;
 }
-h1 span {
-  color: #aeb2c1;
-}
 .lead {
-  max-width: 680px;
-  margin: 0 0 28px;
+  max-width: 460px;
+  margin: 0 0 18px;
   color: #b6bac8;
-  font-size: 17px;
-  line-height: 1.8;
+  font-size: 16px;
+  line-height: 1.65;
 }
 .hero-actions {
   display: flex;
@@ -102,27 +101,19 @@ h1 span {
 .text-link:hover {
   color: #fff;
 }
-.trust-line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 28px;
-  padding-top: 24px;
-  margin-top: 36px;
-  border-top: 1px solid #272832;
-  color: #a8adbd;
-  font-size: 12px;
+.projects-section {
+  padding: 0 0 56px;
 }
-.projects-section,
-.process {
-  padding: 32px 0 64px;
-  scroll-margin-top: 24px;
-}
-.section-heading {
+.group-row {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-  margin-bottom: 28px;
+  align-items: baseline;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.group-row .group-heading {
+  margin: 0;
 }
 h2 {
   margin: 0;
@@ -131,16 +122,15 @@ h2 {
   line-height: 1.25;
   letter-spacing: -0.025em;
 }
-.section-heading p {
-  margin: 0;
-  color: #a8adbd;
-  font-size: 13px;
-}
 .note {
-  color: #a8adbd;
-  font-size: 13px;
+  margin: 0 0 12px;
+  color: #8f97aa;
+  font-size: 12px;
 }
 .tally {
+  margin: 0;
+  color: #a8adbd;
+  font-size: 12px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -418,131 +408,76 @@ h2 {
     transform: none;
   }
 }
-.pricing {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 48px;
-  padding: 40px;
+/* How it works */
+.how {
+  margin-bottom: 64px;
+  padding: 32px 36px;
+  border: 1px solid #2a2b35;
+  border-radius: 14px;
+  background: #0d0d14;
+  scroll-margin-top: 24px;
+}
+.how-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 24px;
+  flex-wrap: wrap;
   margin-bottom: 24px;
-  border: 1px solid #2a2b35;
-  border-radius: 12px;
-  background: #111118;
 }
-.pricing-copy p {
-  max-width: 560px;
-  color: #b1b6c6;
-  line-height: 1.8;
+.how-head h2 {
+  font-size: clamp(1.4rem, 2.2vw, 1.75rem);
 }
-.pricing dl {
-  display: grid;
-  gap: 18px;
-  margin: 28px 0 0;
-}
-.pricing dt {
-  margin-bottom: 6px;
-  color: #d3d6e0;
-  font-size: 12px;
-  font-weight: 600;
-}
-.pricing dd {
+.how-head p {
   margin: 0;
-  color: #aab3c5;
-  font-size: 14px;
-}
-.pricing-action {
-  padding: 28px;
-  border: 1px solid #2a2b35;
-  border-radius: 10px;
-  background: #15151e;
-}
-.fee-label {
-  margin: 0 0 8px;
   color: #a8adbd;
-  font-size: 12px;
+  font-size: 13px;
 }
-.price {
-  margin: 0 0 24px;
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-.price span {
-  display: block;
-  margin-top: 8px;
-  color: #a7adbd;
-  font-size: 12px;
-  font-weight: 400;
-}
-.pricing-action .button {
-  width: 100%;
-}
-.pricing-action .text-link {
-  width: 100%;
-  justify-content: center;
-  margin-top: 12px;
-}
-.process-list {
+.how-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.step-heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
+.how-steps li {
+  padding-top: 16px;
+  border-top: 1px solid #2a2b35;
 }
 .step-number {
+  display: block;
+  margin-bottom: 8px;
   color: #9da6bb;
   font:
     11px ui-monospace,
     monospace;
 }
-.process-list h3 {
-  margin: 0;
-  font-size: 15px;
+.how-steps h3 {
+  margin: 0 0 8px;
+  color: #f3f4f8;
+  font-size: 16px;
   font-weight: 600;
 }
-.process-list p {
+.how-steps p {
   margin: 0;
   color: #aab3c5;
   font-size: 13px;
-  line-height: 1.8;
+  line-height: 1.7;
 }
-footer {
+.how-actions {
   display: flex;
-  justify-content: space-between;
-  gap: 40px;
-  padding-top: 32px;
-  padding-bottom: 40px;
-  border-top: 1px solid #2a2b35;
-  color: #a8b2c4;
-  font-size: 12px;
-}
-footer strong {
-  color: #d9deea;
-  font-size: 14px;
-}
-footer p {
-  max-width: 330px;
-  margin: 10px 0;
-}
-footer nav {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px 28px;
-}
-footer a {
-  display: inline-flex;
-  min-height: 28px;
+  flex-wrap: wrap;
   align-items: center;
-}
-footer a:hover {
-  color: #fff;
+  gap: 12px 24px;
+  margin-top: 28px;
 }
 @media (max-width: 1050px) {
-  .pricing,
-  .process-list {
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .how-steps {
     grid-template-columns: 1fr 1fr;
   }
   .compact-grid,
@@ -559,23 +494,17 @@ footer a:hover {
     border-bottom: 1px solid #23242e;
   }
 }
-@media (max-width: 900px) {
-  footer {
-    padding-bottom: calc(100px + env(safe-area-inset-bottom));
-  }
-}
 @media (max-width: 700px) {
-  main,
-  footer {
+  main {
     padding-left: 20px;
     padding-right: 20px;
   }
   .intro {
-    padding-top: 36px;
+    padding: 24px 0 20px;
   }
-  .section-heading {
-    flex-direction: column;
-    align-items: flex-start;
+  .lead {
+    font-size: 15px;
+    margin-bottom: 14px;
   }
   .featured-grid,
   .compact-grid,
@@ -594,16 +523,11 @@ footer a:hover {
     flex-direction: column;
     align-items: flex-start;
   }
-  .pricing,
-  .process-list {
+  .how {
+    padding: 24px 20px;
+  }
+  .how-steps {
     grid-template-columns: 1fr;
-    gap: 24px;
-  }
-  .pricing {
-    padding: 24px;
-  }
-  footer {
-    flex-direction: column;
-    gap: 24px;
+    gap: 20px;
   }
 }

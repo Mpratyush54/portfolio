@@ -47,7 +47,7 @@ export class ContactFormComponent {
       this.status = 'error';
       this.statusMessage = phoneIssue
         ? 'Check the phone number, or leave it blank.'
-        : 'Enter your name, a valid email and your project details.';
+        : 'Please add your name, a valid email and a few words about what you need.';
       return;
     }
     this.data = cleaned;
@@ -64,10 +64,11 @@ export class ContactFormComponent {
         next: (result) => {
           if (result.success === false) {
             this.status = 'error';
-            this.statusMessage = 'Your enquiry could not be sent. Please try again.';
+            this.statusMessage =
+              'Your message could not be sent. Please try again, or email developer@pratyushes.dev.';
           } else {
             this.status = 'success';
-            this.statusMessage = 'Your enquiry has been sent. I will reply by email.';
+            this.statusMessage = 'I will read it personally and reply by email.';
             void this.analytics.track('contact_submitted');
             this.sent.emit();
           }
@@ -78,7 +79,7 @@ export class ContactFormComponent {
           this.statusMessage =
             typeof error.error?.error === 'string'
               ? error.error.error
-              : 'Your enquiry could not be sent. Please try again or email developer@pratyushes.dev.';
+              : 'Your message could not be sent. Please try again, or email developer@pratyushes.dev.';
           this.cdr.markForCheck();
         },
       });

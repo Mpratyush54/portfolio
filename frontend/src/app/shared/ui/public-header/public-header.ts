@@ -1,6 +1,11 @@
 import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PrimaryNavigationComponent } from '../primary-navigation/primary-navigation';
+
+/** Shared client-facing positioning and primary CTA wording, used by header, footer and pages. */
+export const SITE_POSITIONING = 'Web apps and platforms for businesses';
+export const QUOTE_CTA = 'Get a free quote';
+
 @Component({
   selector: 'app-public-header',
   standalone: true,
@@ -8,18 +13,22 @@ import { PrimaryNavigationComponent } from '../primary-navigation/primary-naviga
   template: `<header class="public-header">
       <div class="hud-left">
         <a routerLink="/" class="brand">pratyush mishra.</a>
-        <p class="hud-sub">backend engineer · team lead · full stack</p>
+        <p class="hud-sub">{{ positioning }}</p>
       </div>
       <div class="hud-right">
-        <span class="mood">{{ context }}</span
-        ><app-primary-navigation [active]="active" />
+        <app-primary-navigation [active]="active" />
+        <a
+          class="quote-cta"
+          routerLink="/contact"
+          [attr.aria-current]="active === 'contact' ? 'page' : null"
+          >{{ cta }}</a
+        >
       </div>
       <a
-        class="mobile-book"
-        routerLink="/book"
-        aria-label="Book a technical consultation"
-        [attr.aria-current]="active === 'book' ? 'page' : null"
-        >Book a call</a
+        class="mobile-quote"
+        routerLink="/contact"
+        [attr.aria-current]="active === 'contact' ? 'page' : null"
+        >{{ cta }}</a
       >
     </header>
     <app-primary-navigation variant="mobile" [active]="active" />`,
@@ -27,5 +36,8 @@ import { PrimaryNavigationComponent } from '../primary-navigation/primary-naviga
 })
 export class PublicHeaderComponent {
   @Input() active = '';
-  @Input() context = 'work · projects';
+  /** Kept for template compatibility; no longer rendered (CV-style status line removed). */
+  @Input() context = '';
+  readonly positioning = SITE_POSITIONING;
+  readonly cta = QUOTE_CTA;
 }

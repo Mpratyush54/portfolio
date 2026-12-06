@@ -8,9 +8,9 @@
 .public-header {
   display: flex;
   justify-content: space-between;
-  min-height: 106px;
+  min-height: 88px;
   padding: 22px 28px;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
   color: #f0f0f6;
 }
@@ -26,29 +26,45 @@
   min-width: 0;
 }
 .hud-sub {
-  margin: 6px 0 0;
-  font-size: 0.58rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  margin: 5px 0 0;
+  font-size: 0.8rem;
+  letter-spacing: 0;
   color: rgba(200, 205, 220, 0.72);
   line-height: normal;
 }
 .hud-right {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
 }
-.mood {
-  font:
-    0.58rem 'SF Mono',
-    Consolas,
-    monospace;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(160, 165, 185, 0.4);
+.quote-cta,
+.mobile-quote {
+  align-items: center;
+  justify-content: center;
+  background: #d3eaff;
+  color: #10131a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-weight: 650;
+  text-decoration: none;
+  line-height: normal;
+  white-space: nowrap;
+  transition: background 0.2s;
+  &:hover {
+    background: #e8f4ff;
+  }
+  &:focus-visible {
+    outline: 2px solid #d3eaff;
+    outline-offset: 3px;
+  }
 }
-.mobile-book {
+.quote-cta {
+  display: inline-flex;
+  min-height: 38px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+}
+.mobile-quote {
   display: none;
 }
 @media (max-width: 900px) {
@@ -65,36 +81,23 @@
   .hud-right {
     display: none;
   }
-  .mobile-book {
+  .mobile-quote {
     display: inline-flex;
-    min-width: 80px;
     flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
+    min-height: 44px;
     padding: 10px 14px;
-    background: #d3eaff;
-    color: #10131a;
     border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
     font-size: 14px;
-    font-weight: 650;
-    text-decoration: none;
-    line-height: normal;
   }
 }
 @media (max-width: 640px) {
   .hud-sub {
-    margin-top: 4px;
-    font-size: 0.55rem;
-    letter-spacing: 0.12em;
+    margin-top: 3px;
+    font-size: 0.74rem;
     line-height: 1.35;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 }
 @media (min-width: 901px) and (max-height: 600px) {
-  .mood,
   .hud-sub {
     display: none;
   }

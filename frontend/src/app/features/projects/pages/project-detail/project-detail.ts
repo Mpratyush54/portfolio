@@ -5,10 +5,88 @@ import { Title, Meta } from '@angular/platform-browser';
 import { firstValueFrom } from 'rxjs';
 import { PublicHeaderComponent } from '../../../../shared/ui/public-header/public-header';
 import { ApiService } from '../../data/projects.service';
-import { FALLBACK_PROJECTS, workKindLabel } from '../../data/project-catalog';
+import { FALLBACK_PROJECTS } from '../../data/project-catalog';
 import { WorkMedia, workMedia } from '../../data/work-media';
 import { Project } from '../../models/project.model';
 import { MermaidDiagramComponent } from '../../components/mermaid-diagram';
+
+/** Everything the template needs, worked out once per project. */
+export type CaseStudyView = {
+  name: string;
+  tagline: string;
+  eyebrow: string;
+  status: { label: string; live: boolean } | null;
+  liveUrl: string;
+  liveHost: string;
+  sourceUrl: string;
+  hero: string;
+  screens: string[];
+  problem: string[];
+  built: string[];
+  result: string;
+  facts: { label: string; value: string }[];
+};
+
+export function splitTitle(title: string): { name: string; tagline: string } {
+  const [name, ...rest] = String(title || '').split(' — ');
+  return { name: name.trim(), tagline: rest.join(' — ').trim() };
+}
+
+export function buildCaseStudy(project: Project, media: WorkMedia): CaseStudyView {
+  const { name, tagline } = splitTitle(project.title);
+  const eyebrow = project.client ? `Built for ${project.client}` : project.product ? 'My product' : 'Project';
+
+  const phase = project.status?.phase;
+  const status = phase
+    ? phase === 'Production'
+      ? { label: project.status?.since ? `Live since ${project.status.since}` : 'Live', live: true }
+      : { label: phase === 'Development' ? 'In progress' : 'Archived', live: false }
+    : null;
+
+  const liveUrl = /^https:\/\//i.test(project.link || '') ? String(project.link) : '';
+  let liveHost = '';
+  if (liveUrl) {
+    try {
+      liveHost = new URL(liveUrl).host.replace(/^www\./, '');
+    } catch {
+      liveHost = '';
+    }
+  }
+
+  const gallery = media.gallery.length ? media.gallery : media.image ? [media.image] : [];
+  const hero = gallery[0] || '';
+
+  const paragraphs = String(project.fullDescription || '')
+    .split(/\n\s*\n/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const cs = project.caseStudy;
+  const problem = cs?.challenge ? [cs.challenge] : paragraphs;
+  const built = cs?.built?.length ? cs.built : project.features || [];
+  const result = cs?.outcome || '';
+
+  const facts: { label: string; value: string }[] = [];
+  facts.push({ label: project.client ? 'Client' : 'Type', value: project.client || (project.product ? 'My own product' : 'Project') });
+  if (project.deployment?.type) facts.push({ label: 'What it is', value: project.deployment.type });
+  if (project.tags?.length) facts.push({ label: 'Core stack', value: project.tags.slice(0, 3).join(', ') });
+  if (status) facts.push({ label: 'Status', value: status.label });
+
+  return {
+    name,
+    tagline,
+    eyebrow,
+    status,
+    liveUrl,
+    liveHost,
+    sourceUrl: project.repo || project.frontendRepo || project.backendRepo || '',
+    hero,
+    screens: gallery.slice(1),
+    problem,
+    built,
+    result,
+    facts,
+  };
+}
 
 @Component({
   standalone: true,
@@ -24,16 +102,10 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
   private title = inject(Title);
   private meta = inject(Meta);
   project = signal<Project | null>(null);
+  view = signal<CaseStudyView | null>(null);
   loading = signal(true);
-  kindLabel = workKindLabel;
   media: WorkMedia = { gallery: [], mermaid: '', steps: [] };
-
-  paragraphs(project: Project): string[] {
-    return String(project.fullDescription || '')
-      .split(/\n\s*\n/)
-      .map((part) => part.trim())
-      .filter(Boolean);
-  }
+  readonly year = new Date().getFullYear();
 
   async ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id');
@@ -42,7 +114,10 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
       return;
     }
     const fallback = FALLBACK_PROJECTS.find((row) => row._id === id) || null;
-    if (fallback) this.setProject(fallback);
+    if (fallback) {
+      this.setProject(fallback);
+      this.loading.set(false);
+    }
     try {
       this.setProject(await firstValueFrom(this.api.getProjectById(id)));
     } catch {
@@ -66,9 +141,11 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
   }
 
   private setProject(row: Project) {
-    this.project.set(row);
     this.media = workMedia(row);
-    this.title.setTitle(`${row.title} | Work`);
+    this.view.set(buildCaseStudy(row, this.media));
+    this.project.set(row);
+    const { name, tagline } = splitTitle(row.title);
+    this.title.setTitle(`${name}${tagline ? ': ' + tagline : ''} | Case study`);
     this.meta.updateTag({ name: 'description', content: row.shortDescription });
   }
 }

@@ -502,25 +502,23 @@ const STEPS: Record<string, { label: string; description: string }[]> = {
 const MEDIA: Record<string, Omit<WorkMedia, 'mermaid' | 'steps'>> = {
   ovieracore: {
     image: '/images/work/ovieracore-live.jpg',
-    gallery: ['/images/work/ovieracore-live.jpg'],
+    gallery: ['/images/work/ovieracore-live.jpg', '/images/work/ovieracore-2.jpg', '/images/work/ovieracore-3.jpg'],
   },
   purepath: {
     image: '/images/work/purepath-live.jpg',
-    gallery: ['/images/work/purepath-live.jpg'],
+    gallery: ['/images/work/purepath-live.jpg', '/images/work/purepath-2.jpg'],
   },
   cairn: {
     image: '/images/work/cairn-live.jpg',
-    gallery: ['/images/work/cairn-live.jpg', '/images/work/platform-page.png', '/images/work/platform-hero.jpg'],
-    poster: '/images/work/platform-overview-poster.jpg',
-    video: '/videos/work/platform-overview.mp4',
+    gallery: ['/images/work/cairn-live.jpg', '/images/work/cairn-2.jpg', '/images/work/cairn-3.jpg'],
   },
   invigil: {
     image: '/images/work/invigil-live.jpg',
-    gallery: ['/images/work/invigil-live.jpg'],
+    gallery: ['/images/work/invigil-live.jpg', '/images/work/invigil-2.jpg'],
   },
   nexus: {
     image: '/images/work/nexus-live.jpg',
-    gallery: ['/images/work/nexus-live.jpg'],
+    gallery: ['/images/work/nexus-live.jpg', '/images/work/nexus-2.jpg', '/images/work/nexus-3.jpg'],
   },
   diveintoself: {
     image: '/images/work/diveintoself-live.jpg',
@@ -541,7 +539,6 @@ const MEDIA: Record<string, Omit<WorkMedia, 'mermaid' | 'steps'>> = {
     image: '/images/work/classstream-live.jpg',
     gallery: [
       '/images/work/classstream-live.jpg',
-      '/images/work/classstream-hero.png',
       '/screenshots/classstream-login.jpg',
       '/images/work/classstream-page.png',
       '/images/work/classstream-asset-1.webp',
@@ -551,20 +548,21 @@ const MEDIA: Record<string, Omit<WorkMedia, 'mermaid' | 'steps'>> = {
     image: '/images/work/caps-automation-live.jpg',
     gallery: [
       '/images/work/caps-automation-live.jpg',
-      '/images/work/caps-automation-hero.png',
-      '/images/work/caps-automation-page.png',
+      '/images/work/caps-automation-2.jpg',
       '/images/work/caps-login.png',
     ],
   },
   'vision-you': {
     image: '/images/work/vision-you-live.jpg',
-    gallery: [
-      '/images/work/vision-you-live.jpg','/images/work/vision-you-hero.png'],
+    gallery: ['/images/work/vision-you-live.jpg'],
   },
   'caps-kengeri': {
     image: '/images/work/caps-kengeri-live.jpg',
     gallery: [
-      '/images/work/caps-kengeri-live.jpg','/images/work/caps-kengeri-hero.png', '/images/work/caps-kengeri-page.png'],
+      '/images/work/caps-kengeri-live.jpg',
+      '/images/work/caps-kengeri-2.jpg',
+      '/images/work/caps-kengeri-3.jpg',
+    ],
   },
   recalibrate: {
     image: '/screenshots/rf-filled.jpg',
@@ -572,23 +570,13 @@ const MEDIA: Record<string, Omit<WorkMedia, 'mermaid' | 'steps'>> = {
   },
 };
 
-function mermaidFromSteps(project: Project): string {
-  const steps = project.architecture?.steps || [];
-  if (!steps.length) return '';
-  const nodes = steps.map((step, index) => {
-    const label = step.label.replace(/[[\]()"\n]/g, ' ').slice(0, 72);
-    return `  S${index}["${label}"]`;
-  });
-  const edges = steps.slice(1).map((_, index) => `  S${index} --> S${index + 1}`);
-  return `flowchart LR\n${nodes.concat(edges).join('\n')}`;
-}
-
 export function workMedia(project: Project): WorkMedia {
   const key = keyFor(project);
   const media = MEDIA[key] || { gallery: [] };
   return {
     ...media,
-    mermaid: DIAGRAMS[key] || mermaidFromSteps(project),
+    // The numbered steps already tell a straight-line story; only draw hand-made diagrams.
+    mermaid: DIAGRAMS[key] || '',
     steps: STEPS[key] || project.architecture?.steps || [],
   };
 }

@@ -2,27 +2,25 @@ import { Component, OnInit, OnDestroy, ViewChild, inject, effect, signal, HostLi
 import { PrimaryNavigationComponent } from '../../../../shared/ui/primary-navigation/primary-navigation';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl, Title, Meta } from '@angular/platform-browser';
-import { Router, NavigationEnd } from '@angular/router';
+import { Router, NavigationEnd, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { HeroSceneComponent } from '../../components/hero-scene/hero-scene';
-import { ContactFormComponent } from '../../../contact/contact-form/contact-form';
 import { AskConsoleComponent } from '../../components/ask-console/ask-console';
-import { HOME_ASSETS } from '../../data/home-assets';
-import { BudEventsService } from '../../../../core/shell/bud-events.service';
+import { HOME_PROOF } from '../../data/home-proof';
+import { HOME_SERVICES } from '../../data/home-services';
 import { ShellService, ShellView } from '../../../../core/shell/shell.service';
 import { SfxService } from '../../../../core/sfx/sfx.service';
 import { AskService } from '../../../../core/shell/ask.service';
 import { NetworkPerfService } from '../../../../core/network-perf/network-perf.service';
-import { Project } from '../../../projects/models/project.model';
 
 @Component({
   selector: 'app-home',
   standalone: true,
   imports: [
     CommonModule,
+    RouterLink,
     PrimaryNavigationComponent,
     HeroSceneComponent,
-    ContactFormComponent,
     AskConsoleComponent,
   ],
   templateUrl: './home.html',
@@ -30,9 +28,9 @@ import { Project } from '../../../projects/models/project.model';
 })
 export class HomeComponent implements OnInit, OnDestroy {
   @ViewChild(HeroSceneComponent) heroScene?: HeroSceneComponent;
-  readonly assets = HOME_ASSETS;
+  readonly proof = HOME_PROOF;
+  readonly services = HOME_SERVICES;
 
-  private bud = inject(BudEventsService);
   private shell = inject(ShellService);
   private router = inject(Router);
   private sfx = inject(SfxService);
@@ -56,8 +54,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   playMode = false;
   randomMode = false;
   showNowPlaying = false;
-  projects: Project[] = [];
-  projectsLoading = true;
+  /** Bud's model is on screen — until then its speech bubble stays hidden. */
+  budReady = false;
 
   /** Classy “last played” — Miles Davis · Kind of Blue. */
   nowPlaying = {
@@ -79,251 +77,18 @@ export class HomeComponent implements OnInit, OnDestroy {
         this.heroScene?.setMood(v);
         this.syncPhoneRobot(v);
       }
-      if (v === 'about') {
-        this.placeStickersIfNeeded();
-        // Desktop About: make sure Bud/human swap can run
-        if (!this.net.isPhone() && !this.enable3d && !this.needsBudOptIn) {
-          this.loadBud(false);
-        }
-      }
-      if (v === 'contact') {
-        this.placeContactStickersIfNeeded();
-      }
     });
   }
 
   @HostListener('window:resize')
   onResize(): void {
     if (this.stageReady) this.syncPhoneRobot(this.shell.view());
-    if (this.dragId) return;
-    if (this.shell.view() === 'about') this.placeStickersIfNeeded(true);
-    if (this.shell.view() === 'contact') this.placeContactStickersIfNeeded(true);
   }
 
-  workScrolled = false;
-
-  /** Draggable About credentials — free anywhere on the about stage. */
-  aboutStickers: {
-    id: 'azure' | 'odoo';
-    x: number;
-    y: number;
-    z: number;
-    preview: 'left' | 'right' | 'below' | 'above';
-    previewShift: number;
-  }[] = [];
-  /** Contact “worked with” — free-floating stickers like About credentials. */
-  contactStickers: {
-    id: 'dive' | 'caps';
-    x: number;
-    y: number;
-    z: number;
-    preview: 'left' | 'right' | 'below' | 'above';
-    previewShift: number;
-  }[] = [];
-  stickersReady = false;
-  contactStickersReady = false;
-  dragId: 'azure' | 'odoo' | 'dive' | 'caps' | null = null;
-  hoverId: 'azure' | 'odoo' | 'dive' | 'caps' | null = null;
-  private dragOrigin = { x: 0, y: 0, sx: 0, sy: 0 };
-  private stickerZ = 4;
-  private stickersPlaced = false;
-  private stickersUserMoved = false;
-  private contactStickersPlaced = false;
-  private contactStickersUserMoved = false;
-  private boundStickerMove = (e: PointerEvent) => this.onStickerPointerMove(e);
-  private boundStickerUp = () => this.endStickerDrag();
-
-  /**
-   * Seed stickers in the right gutter — clear of the centered robot/human.
-   * Never place into the middle ~35–68% band where Bud stands.
-   */
-  private placeStickersIfNeeded(force = false): void {
-    if (typeof window === 'undefined') return;
-    if (this.stickersPlaced && !force) return;
-    // Don't yank stickers back on resize after the user has dragged them
-    if (force && this.stickersUserMoved) return;
-
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const phone = w <= 640;
-    const stickerW = phone ? 180 : 210;
-    const rail = 120; // sound / orbit rail on the right
-    // Far-right X — always past the robot's screen footprint
-    const rightX = Math.max(24, w - stickerW - rail);
-    // Default preview opens inward (left) since stickers start on the right
-    const base = { preview: 'left' as const, previewShift: 0 };
-
-    if (phone) {
-      // Phone About: robot usually hidden; park below copy, not mid-stage
-      this.aboutStickers = [
-        { id: 'azure', x: 16, y: Math.max(h * 0.52, 280), z: 2, preview: 'below', previewShift: 0 },
-        { id: 'odoo', x: Math.max(16, w - stickerW - 16), y: Math.max(h * 0.68, 400), z: 3, preview: 'above', previewShift: 0 },
-      ];
-    } else {
-      this.aboutStickers = [
-        { id: 'azure', x: rightX, y: 108, z: 2, ...base },
-        { id: 'odoo', x: Math.max(24, rightX - 28), y: Math.min(h - 260, 340), z: 3, ...base },
-      ];
-    }
-    this.stickersPlaced = true;
-    this.stickersReady = true;
-  }
-
-  /** Seed Contact brand stickers freely — not locked in a sidebar or form block. */
-  private placeContactStickersIfNeeded(force = false): void {
-    if (typeof window === 'undefined') return;
-    if (this.contactStickersPlaced && !force) return;
-    if (force && this.contactStickersUserMoved) return;
-
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const phone = w <= 640;
-    const stickerW = phone ? 120 : 140;
-    const base = { preview: 'left' as const, previewShift: 0 };
-
-    if (phone) {
-      this.contactStickers = [
-        { id: 'dive', x: 16, y: Math.max(h * 0.58, 360), z: 2, preview: 'above', previewShift: 0 },
-        { id: 'caps', x: Math.max(16, w - stickerW - 16), y: Math.max(h * 0.72, 450), z: 3, preview: 'above', previewShift: 0 },
-      ];
-    } else {
-      const rail = 100;
-      const rightX = Math.max(24, w - stickerW - rail);
-      this.contactStickers = [
-        { id: 'dive', x: rightX, y: 130, z: 2, ...base },
-        { id: 'caps', x: Math.max(24, rightX - 16), y: Math.min(h - 200, 320), z: 3, ...base },
-      ];
-    }
-    this.contactStickersPlaced = true;
-    this.contactStickersReady = true;
-  }
-
-  private findSticker(id: 'azure' | 'odoo' | 'dive' | 'caps') {
-    return (
-      this.aboutStickers.find(st => st.id === id) ||
-      this.contactStickers.find(st => st.id === id) ||
-      null
-    );
-  }
-
-  /** Pick left/right/above/below so the hover card stays inside the viewport. */
-  private fitStickerPreview(
-    el: HTMLElement,
-    s: { id: string; preview: 'left' | 'right' | 'below' | 'above'; previewShift: number },
-  ): void {
-    const r = el.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const gap = 12;
-    const previewW = Math.min(280, vw * 0.7) + gap;
-    const previewH = (s.id === 'odoo' ? 240 : s.id === 'dive' || s.id === 'caps' ? 90 : 200) + gap;
-    const spaceRight = vw - r.right;
-    const spaceLeft = r.left;
-    const spaceBelow = vh - r.bottom;
-    const spaceAbove = r.top;
-
-    if (spaceRight >= previewW) {
-      s.preview = 'right';
-      s.previewShift = 0;
-    } else if (spaceLeft >= previewW) {
-      s.preview = 'left';
-      s.previewShift = 0;
-    } else if (spaceBelow >= previewH) {
-      s.preview = 'below';
-      s.previewShift = this.clampPreviewShift(r, previewW - gap, vw);
-    } else if (spaceAbove >= previewH) {
-      s.preview = 'above';
-      s.previewShift = this.clampPreviewShift(r, previewW - gap, vw);
-    } else {
-      // Tight viewport: prefer the roomier side, still clamp horizontally
-      s.preview = spaceRight >= spaceLeft ? 'right' : 'left';
-      if (Math.max(spaceRight, spaceLeft) < previewW * 0.55) {
-        s.preview = spaceBelow >= spaceAbove ? 'below' : 'above';
-        s.previewShift = this.clampPreviewShift(r, previewW - gap, vw);
-      } else {
-        s.previewShift = 0;
-      }
-    }
-  }
-
-  /** Keep a centered above/below preview from spilling past the viewport edges. */
-  private clampPreviewShift(r: DOMRect, previewW: number, vw: number): number {
-    const pad = 12;
-    const center = r.left + r.width / 2;
-    let left = center - previewW / 2;
-    if (left < pad) left = pad;
-    if (left + previewW > vw - pad) left = Math.max(pad, vw - pad - previewW);
-    return left - (center - previewW / 2);
-  }
-
-  onStickerEnter(ev: PointerEvent, id: 'azure' | 'odoo' | 'dive' | 'caps'): void {
-    this.hoverId = id;
-    const s = this.findSticker(id);
-    const el = ev.currentTarget as HTMLElement | null;
-    if (s && el) this.fitStickerPreview(el, s);
-  }
-
-  startStickerDrag(ev: PointerEvent, id: 'azure' | 'odoo' | 'dive' | 'caps'): void {
-    if (this.net.isPhone() || window.matchMedia('(max-height: 600px)').matches) return;
-    if ((ev.target as HTMLElement)?.closest?.('a')) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    const s = this.findSticker(id);
-    if (!s) return;
-    this.dragId = id;
-    this.hoverId = id;
-    this.stickerZ += 1;
-    s.z = this.stickerZ;
-    this.dragOrigin = { x: ev.clientX, y: ev.clientY, sx: s.x, sy: s.y };
-    window.addEventListener('pointermove', this.boundStickerMove, { passive: false });
-    window.addEventListener('pointerup', this.boundStickerUp);
-    window.addEventListener('pointercancel', this.boundStickerUp);
-  }
-
-  private onStickerPointerMove(ev: PointerEvent): void {
-    if (!this.dragId) return;
-    ev.preventDefault();
-    const s = this.findSticker(this.dragId);
-    if (!s) return;
-    const dx = ev.clientX - this.dragOrigin.x;
-    const dy = ev.clientY - this.dragOrigin.y;
-    const maxX = Math.max(40, window.innerWidth - 80);
-    const maxY = Math.max(40, window.innerHeight - 80);
-    s.x = Math.min(maxX, Math.max(-40, this.dragOrigin.sx + dx));
-    s.y = Math.min(maxY, Math.max(-20, this.dragOrigin.sy + dy));
-  }
-
-  endStickerDrag(): void {
-    if (this.dragId === 'azure' || this.dragId === 'odoo') this.stickersUserMoved = true;
-    if (this.dragId === 'dive' || this.dragId === 'caps') this.contactStickersUserMoved = true;
-    this.dragId = null;
-    window.removeEventListener('pointermove', this.boundStickerMove);
-    window.removeEventListener('pointerup', this.boundStickerUp);
-    window.removeEventListener('pointercancel', this.boundStickerUp);
-  }
-
-  onStickerLeave(id: 'azure' | 'odoo' | 'dive' | 'caps'): void {
-    if (this.dragId === id) return;
-    if (this.hoverId === id) this.hoverId = null;
-  }
-
-  onWorkScroll(ev: Event): void {
-    const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches;
-    if (!phone) {
-      this.workScrolled = false;
-      return;
-    }
-    const el = ev.target as HTMLElement;
-    this.workScrolled = el.scrollTop > 10;
-  }
-
-  /** Phone: pause Bud off Home; desktop keeps scene for About human swap. */
+  /** Phone: pause Bud off Home. */
   private syncPhoneRobot(v: ShellView): void {
     const phone = this.net.isPhone();
-    if (!this.enable3d || !this.heroScene) {
-      if (v !== 'work') this.workScrolled = false;
-      return;
-    }
+    if (!this.enable3d || !this.heroScene) return;
     if (!phone) {
       this.heroScene.ensureStarted();
       this.heroScene.setPaused(false);
@@ -334,7 +99,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     } else {
       this.heroScene.setPaused(true);
     }
-    if (v !== 'work') this.workScrolled = false;
   }
 
   /** Explicit start (Save-Data tap, or resume when returning to Home). */
@@ -375,25 +139,9 @@ export class HomeComponent implements OnInit, OnDestroy {
     return this.shell.mood;
   }
 
-  get activeProject(): Project | null {
-    const id = this.shell.projectId();
-    if (!id) return null;
-    return this.projects.find(p => p._id === id) || null;
-  }
-
-  get activeProjectIndex(): number {
-    const id = this.shell.projectId();
-    if (!id) return 0;
-    return Math.max(0, this.projects.findIndex(p => p._id === id));
-  }
-
   ngOnInit(): void {
     this.stageReady = true;
     this.loading.set(false);
-    this.projects = [];
-    this.projectsLoading = false;
-
-
     this.syncFromUrl();
     this.sub = this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => this.syncFromUrl());
     this.scheduleBudAutoLoad();
@@ -401,31 +149,21 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
-    this.endStickerDrag();
     this.sub?.unsubscribe();
   }
 
+  /** Home only renders at `/`; other views are their own routes. */
   private syncFromUrl(): void {
-    const path = this.router.url.split('?')[0];
-    if (['/', '/about', '/contact'].includes(path)) {
-      this.pageTitle.setTitle(path === '/' ? 'Pratyush Mishra' : (path === '/about' ? 'About' : 'Contact') + ' | Pratyush Mishra');
-      this.pageMeta.updateTag({name: 'description', content: 'Development and cloud work by Pratyush Mishra. Review past projects, then request a pricing analysis.'});
-    }
-    if (path.startsWith('/projects/') && path !== '/projects' && path !== '/projects/systems') {
-      const id = path.split('/')[2];
-      this.shell.openProject(id);
-      return;
-    }
-    if (path.startsWith('/projects') || path === '/work') this.shell.setView('work');
-    else if (path.startsWith('/about')) this.shell.setView('about');
-    else if (path.startsWith('/contact')) this.shell.setView('contact');
-    else this.shell.setView('home');
+    if (this.router.url.split('?')[0] !== '/') return;
+    this.pageTitle.setTitle('Pratyush Mishra · web apps for businesses');
+    this.pageMeta.updateTag({ name: 'description', content: 'Pratyush Mishra builds web apps for businesses and keeps them running. See client work, then get a free quote for your project.' });
+    this.shell.setView('home');
   }
 
   setView(v: ShellView): void {
     this.shell.setView(v);
     const path = v === 'home' ? '/' : v === 'work' ? '/work' : `/${v}`;
-    this.router.navigateByUrl(path, { replaceUrl: true });
+    this.router.navigateByUrl(path);
     // Back to landing: start Bud if we deferred while they browsed
     if (v === 'home' && !this.enable3d && !this.needsBudOptIn) {
       this.net.whenIdle(() => {
@@ -436,11 +174,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
-  openDiscovery(): void {
-    this.sfx.play('open');
-    this.shell.openDiscovery();
-  }
-
   onLoading(v: boolean): void {
     // Soft indicator only — shell stays usable
     this.loading.set(v);
@@ -449,6 +182,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   onReady(): void {
     this.loading.set(false);
     this.stageReady = true;
+    this.budReady = true;
     this.shell.markIntroDone();
     this.heroScene?.setMood(this.shell.view());
     this.syncPhoneRobot(this.shell.view());
@@ -484,36 +218,9 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.ask.toggle();
   }
 
-  triggerQnA(key: string): void {
+  /** Open the chat; with a key, Bud answers that question first. */
+  triggerQnA(key?: string): void {
+    this.sfx.play('open');
     this.ask.show(key);
   }
-
-  openProject(id: string): void {
-    this.sfx.play('open');
-    this.shell.openProject(id);
-    this.router.navigateByUrl(`/projects/${id}`, { replaceUrl: true });
-  }
-
-  closeProject(): void {
-    this.shell.closeProject();
-    this.router.navigateByUrl('/projects', { replaceUrl: true });
-  }
-
-  prevProject(): void {
-    const i = this.activeProjectIndex;
-    const next = this.projects[(i - 1 + this.projects.length) % this.projects.length];
-    if (next?._id) this.openProject(next._id);
-  }
-
-  nextProject(): void {
-    const i = this.activeProjectIndex;
-    const next = this.projects[(i + 1) % this.projects.length];
-    if (next?._id) this.openProject(next._id);
-  }
-
-  onContactSuccess(): void {
-    this.sfx.play('success');
-    this.bud.celebrate();
-  }
-
 }

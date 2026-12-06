@@ -1,206 +1,197 @@
-.booking-summary {
-  max-width: 440px;
-  font-size: 0.87rem;
-  line-height: 1.7;
-  color: #b8c6d8;
-}
-.mobile-title {
-  display: none;
-}
+/* =====================================================
+   HOME — phones and small tablets (≤ 900px).
+   The page scrolls normally here (body is not locked),
+   Bud is not loaded, and the proof strip becomes a
+   swipeable row right under the call to action.
+   ===================================================== */
+
 @media (max-width: 900px) {
   .stage {
+    --pad-x: 20px;
+    --rail-w: 20px;
     height: auto;
     min-height: 100dvh;
     overflow: visible;
-    padding-bottom: 90px;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
     box-sizing: border-box;
   }
-  .stage .hud {
-    position: relative;
-    inset: auto;
-  }
-  .stage .views {
-    position: relative;
-    inset: auto !important;
-  }
-  .stage .view {
-    position: relative;
-    inset: auto;
+
+  .hero {
+    display: block;
     min-height: 0;
-    max-height: none;
-    overflow: visible;
-  }
-  .stage .home-view {
-    padding: 24px 20px !important;
-  }
-  .stage .home-view .view-copy {
-    background: none;
-    backdrop-filter: none;
-    text-shadow: none;
-  }
-  .stage .home-view .view-copy .eyebrow,
-  .stage .home-view .view-copy .display-name,
-  .stage .home-view .view-copy .role-line {
-    display: block !important;
-  }
-  .stage .desktop-title {
-    display: none;
-  }
-  .stage .mobile-title {
-    display: inline;
-  }
-  .stage .robot-stage,
-  .stage .right-cluster,
-  .stage .ask-row,
-  .stage .hint,
-  .stage .about-stickers,
-  .stage .contact-stickers,
-  .stage .mood,
-  .stage .hud-tool:not(.hud-book) {
-    display: none !important;
-  }
-  .stage .hud {
-    padding: 16px 20px;
-    background: #07070c;
-    align-items: center;
-    gap: 12px;
-  }
-  .stage .hud-tools {
-    display: flex !important;
-  }
-  .stage .hud-book {
-    width: auto;
-    min-width: 80px;
-    padding: 10px 14px;
-    background: #d3eaff;
-    color: #10131a;
-    border-radius: 8px;
-    font-weight: 650;
-  }
-  .stage .hud-book svg {
-    display: none;
-  }
-  .stage .hud-book::after {
-    content: 'Book a call';
-  }
-  .stage .hud-right {
-    display: none;
-  }
-  .stage .bottom-nav {
-    display: flex !important;
-    position: fixed;
-    z-index: 40;
-    justify-content: space-around;
-    align-items: stretch;
-    gap: 4px;
-    padding: 6px;
-    border-top: 1px solid #343b48;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    transform: none;
-    border-radius: 0;
-    background: #10131a;
-    box-sizing: border-box;
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
-  }
-  .stage .bottom-nav button {
-    flex: 1;
-    min-width: 0;
-    min-height: 48px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 4px;
-    border: 0;
-    border-radius: 8px;
-    padding: 6px 4px;
-    background: transparent;
-    color: #b8c6d8;
-    font: inherit;
-    font-size: 0.75rem;
-  }
-  .stage .bottom-nav button.active {
-    background: #263041;
-    color: #fff;
-  }
-  .stage .bottom-nav svg {
-    display: block;
-  }
-  .stage .views {
-    top: 90px;
-    bottom: 76px;
-  }
-  .stage .view {
-    padding: 22px 20px 28px;
-    box-sizing: border-box;
-    pointer-events: auto;
-  }
-  .stage .home-view {
-    display: block;
-  }
-  .stage .home-view .view-copy {
-    margin: 20px 0 0;
-    width: 100%;
-    max-width: 600px;
     padding: 0;
   }
-  .stage .display-name {
-    font-size: clamp(2.1rem, 8vw, 3.6rem);
+
+  .robot-stage,
+  .side-rail,
+  .now-playing,
+  .hud-right,
+  .ask-row {
+    display: none !important;
   }
-  .stage .home-cta {
+
+  .hud {
+    position: sticky;
+    top: 0;
+    height: auto;
+    padding: 12px var(--pad-x);
+    padding-top: max(12px, env(safe-area-inset-top));
+    background: rgba(7, 7, 12, 0.92);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .hud-tools {
     display: flex;
-    flex-wrap: wrap;
+    margin-left: auto;
+  }
+
+  .hud-sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pitch {
+    padding: 28px var(--pad-x) 0;
+
+    .eyebrow {
+      margin-bottom: 12px;
+    }
+  }
+
+  .display-name {
+    font-size: clamp(2rem, 8.4vw, 3rem);
+    line-height: 1.06;
+    margin-bottom: 12px;
+  }
+
+  .lead {
+    font-size: 1rem;
+    margin-bottom: 20px;
+  }
+
+  .cta-book,
+  .cta-ghost {
+    min-height: 48px;
+    border-radius: 10px;
+  }
+
+  .quote-note {
+    margin-top: 10px;
+  }
+
+  .proof {
+    margin-top: 28px;
+    padding: 0 var(--pad-x);
+  }
+
+  .proof-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 12px;
   }
-  .stage .home-cta button {
-    min-height: 48px;
-    border-radius: 8px;
+
+  .proof-media {
+    max-height: none;
   }
-  .stage .booking-summary {
-    font-size: 0.94rem;
+
+  .proof-card {
+    background: #10131a;
+    border-color: #262c38;
   }
-  .stage .about-view .view-copy {
-    width: 100%;
-    max-width: none;
+
+  .build-inner {
+    padding: 56px var(--pad-x) 40px;
   }
-  .stage .contact-view {
-    height: auto;
+
+  .closing {
+    margin-top: 40px;
+  }
+
+  .build-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .build-item {
+    padding: 20px 20px 16px 0;
+    border-bottom: 1px solid var(--line);
+
+    & + & {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    &:nth-child(even) {
+      padding-left: 20px;
+      border-left: 1px solid var(--line);
+    }
+  }
+}
+
+/* Tablets: 3 cards visible, rest swipe. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .pitch {
+    max-width: 640px;
+  }
+
+  .home-cta .cta-book,
+  .home-cta .cta-ghost {
+    flex: 0 1 auto;
+  }
+}
+
+/* Phones and tablets: swipeable proof row. */
+@media (max-width: 900px) {
+  .proof {
+    padding: 0;
+  }
+
+  .proof-head {
+    padding: 0 var(--pad-x);
+  }
+
+  .proof-list {
     display: flex;
-    flex-direction: column;
-    overflow: visible !important;
-    padding: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--pad-x);
+    padding: 2px var(--pad-x) 6px;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    li {
+      flex: 0 0 clamp(200px, 62vw, 260px);
+      scroll-snap-align: start;
+    }
   }
-  .stage .contact-identity {
-    order: 1;
-    margin-top: 24px;
-    margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .home-cta .cta-book,
+  .home-cta .cta-ghost {
+    flex: 1 1 100%;
   }
-  .stage .contact-panel {
-    order: 0;
-    height: auto;
-    max-height: none;
-    overflow: visible;
-    padding: 18px;
+
+  .hud-sub {
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
   }
-  .stage .contact-panel-body {
-    height: auto;
-    overflow: visible;
+
+  .build-list {
+    grid-template-columns: 1fr;
   }
-  .stage .contact-panel-head {
-    display: none;
+
+  .build-item,
+  .build-item:nth-child(even) {
+    padding: 18px 0 14px;
+    border-left: 0;
   }
-  .stage .work-view {
-    display: block;
-  }
-  .stage .career {
-    display: none;
-  }
-  .stage .selected {
+
+  .closing .home-cta {
     width: 100%;
-    max-height: none;
-    overflow: visible;
   }
 }

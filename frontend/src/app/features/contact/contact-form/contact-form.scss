@@ -89,7 +89,8 @@ textarea::placeholder {
   gap: 18px;
 }
 .privacy-note {
-  margin: 18px 0 22px;
+  margin: 14px 0 0;
+  text-align: center;
   color: #9eaac0;
   font-size: 12px;
   line-height: 1.75;
@@ -111,8 +112,8 @@ a:hover {
   padding: 12px 20px;
   border: 0;
   border-radius: 7px;
-  background: #e7e8ef;
-  color: #14151c;
+  background: #d3eaff;
+  color: #10131a;
   font:
     600 14px/1.5 'Outfit',
     system-ui,
@@ -120,17 +121,89 @@ a:hover {
   cursor: pointer;
 }
 .submit-button:hover {
-  background: #fff;
+  background: #e8f4ff;
+}
+.submit-button.secondary {
+  width: auto;
+  background: transparent;
+  color: #d5e0f0;
+  border: 1px solid #3e4657;
+}
+.submit-button.secondary:hover {
+  background: #191c26;
 }
 .submit-button:disabled {
   opacity: 0.6;
   cursor: wait;
 }
 .form-error {
-  margin: 18px 0 0;
+  margin: 0 0 16px;
   color: #f6b2b9;
   font-size: 13px;
   line-height: 1.7;
+}
+.intent-choice {
+  margin: 20px 0 22px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+legend {
+  padding: 0;
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #d8ddeb;
+}
+legend span {
+  color: #99a5bc;
+  font-weight: 400;
+}
+.intent-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+label.intent-option {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+}
+.intent-option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+}
+.intent-option span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #373b48;
+  border-radius: 999px;
+  background: #171922;
+  color: #b8c2d4;
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+.intent-option:hover span {
+  border-color: #596173;
+}
+.intent-option input:checked + span {
+  border-color: #a8c6e1;
+  background: #1d2533;
+  color: #eef4fb;
+}
+.intent-option input:focus-visible + span {
+  outline: 2px solid #a8c6e1;
+  outline-offset: 2px;
 }
 .hp-field {
   position: absolute;

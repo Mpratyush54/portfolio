@@ -1,117 +1,192 @@
-<div class="business-page">
-  <app-public-header active="work" context="work · project" />
+<div class="case-page">
+  <app-public-header active="work" context="work · case study" />
   <main>
-    @if (loading()) {
-      <p class="status" role="status">Loading project…</p>
+    @if (loading() && !view()) {
+      <p class="loading" role="status">Loading project…</p>
     } @else if (project(); as p) {
-      <section class="intro">
-        <a routerLink="/work" class="text-link">← All work</a>
-        <p class="eyebrow">{{ p.client ? 'Built for ' + p.client : kindLabel(p) }}</p>
-        <h1>{{ p.title }}</h1>
-        <p class="lead">{{ p.shortDescription }}</p>
-        @if (p.tags.length) {
-          <p class="stack">{{ p.tags.slice(0, 8).join(' · ') }}</p>
+      @if (view(); as v) {
+        <header class="hero">
+          <a routerLink="/work" class="back-link">← All work</a>
+          <div class="hero-meta">
+            <span class="eyebrow">{{ v.eyebrow }}</span>
+            @if (v.status) {
+              <span class="status" [class.is-live]="v.status.live">
+                <i aria-hidden="true"></i>{{ v.status.label }}
+              </span>
+            }
+          </div>
+          <h1>{{ v.name }}</h1>
+          @if (v.tagline) {
+            <p class="tagline">{{ v.tagline }}</p>
+          }
+          <p class="lead">{{ p.shortDescription }}</p>
+          <div class="hero-actions">
+            @if (v.liveUrl) {
+              <a class="button primary" [href]="v.liveUrl" target="_blank" rel="noopener">Visit the live site ↗</a>
+            }
+            <a class="button secondary" routerLink="/contact">Get a free quote</a>
+            @if (v.sourceUrl) {
+              <a class="quiet-link" [href]="v.sourceUrl" target="_blank" rel="noopener">Source code ↗</a>
+            }
+          </div>
+        </header>
+
+        @if (v.hero) {
+          <figure class="browser hero-shot">
+            <div class="browser-bar" aria-hidden="true">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="address">{{ v.liveHost || v.name }}</span>
+            </div>
+            <img [src]="v.hero" [alt]="v.name + ' — home page of the live site'" fetchpriority="high" />
+          </figure>
         }
-        @if (p.link) {
-          <a class="visit-live" [href]="p.link" target="_blank" rel="noopener">Visit the live site ↗</a>
+
+        @if (v.facts.length) {
+          <dl class="facts">
+            @for (fact of v.facts; track fact.label) {
+              <div>
+                <dt>{{ fact.label }}</dt>
+                <dd>{{ fact.value }}</dd>
+              </div>
+            }
+          </dl>
         }
-      </section>
 
-      @if (media.image) {
-        <section class="media-stage" aria-label="Product interface">
-          <img [src]="media.image" [alt]="p.title + ' product interface'" />
-        </section>
-      }
-      @if (media.video) {
-        <section class="media-stage media-video" aria-label="Product walkthrough">
-          <video [poster]="media.poster || media.image" controls playsinline preload="metadata">
-            <source [src]="media.video" [type]="media.video.endsWith('.webm') ? 'video/webm' : 'video/mp4'" />
-          </video>
-        </section>
-      }
-
-      @if (media.gallery.length > 1) {
-        <div class="gallery" aria-label="App screens">
-          @for (shot of media.gallery; track shot) {
-            <img [src]="shot" [alt]="p.title + ' screen'" />
-          }
-        </div>
-      }
-
-      @if (media.mermaid || media.steps.length) {
-        <section class="architecture" aria-label="Architecture">
-          <h2>{{ p.architecture?.title || 'Architecture' }}</h2>
-          @if (media.mermaid) {
-            <app-mermaid-diagram [chart]="media.mermaid" />
-          }
-          @if (media.steps.length) {
-            <ol class="steps">
-              @for (step of media.steps; track step.label) {
-                <li>
-                  <strong>{{ step.label }}</strong>
-                  <span>{{ step.description }}</span>
-                </li>
-              }
-            </ol>
-          }
-        </section>
-      }
-
-      <div class="detail">
-        <div class="detail-main">
-          @for (para of paragraphs(p); track para) {
-            <p>{{ para }}</p>
-          }
-          @if (p.features.length) {
-            <h2>What shipped</h2>
-            <ul>
-              @for (item of p.features; track item) {
-                <li>{{ item }}</li>
-              }
-            </ul>
-          }
-        </div>
-        <aside>
-          @if (p.languageStats?.length) {
-            <section>
-              <h2>Stack mix</h2>
-              @for (lang of p.languageStats; track lang.name) {
-                <div class="lang">
-                  <span>{{ lang.name }}</span>
-                  <i [style.width.%]="lang.percent" [style.background]="lang.color"></i>
-                  <em>{{ lang.percent }}%</em>
-                </div>
-              }
+        <article class="story">
+          @if (v.problem.length) {
+            <section class="story-section">
+              <h2>{{ p.caseStudy ? 'The problem' : 'Overview' }}</h2>
+              <div class="prose">
+                @for (para of v.problem; track $index) {
+                  <p>{{ para }}</p>
+                }
+              </div>
             </section>
           }
-          @if (p.timeline) {
-            <section>
-              <h2>Timeline</h2>
-              <p>{{ p.timeline.start }} → {{ p.timeline.end || 'now' }}</p>
+
+          @if (v.built.length) {
+            <section class="story-section">
+              <h2>What I built</h2>
+              <div class="prose">
+                <ul class="built-list">
+                  @for (item of v.built; track $index) {
+                    <li>{{ item }}</li>
+                  }
+                </ul>
+              </div>
             </section>
           }
-          <section>
-            <h2>Links</h2>
-            @if (p.link) {
-              <a [href]="p.link" target="_blank" rel="noopener">Live site</a>
+
+          @if (v.result) {
+            <section class="story-section">
+              <h2>The result</h2>
+              <div class="prose">
+                <p class="result">{{ v.result }}</p>
+                @if (v.liveUrl) {
+                  <a class="inline-link" [href]="v.liveUrl" target="_blank" rel="noopener">See it live at {{ v.liveHost }} ↗</a>
+                }
+              </div>
+            </section>
+          }
+        </article>
+
+        @if (media.mermaid || media.steps.length) {
+          <section class="block how" aria-labelledby="how-title">
+            <div class="block-head">
+              <p class="eyebrow">Under the hood</p>
+              <h2 id="how-title">How it works</h2>
+            </div>
+            @if (media.steps.length) {
+              <ol class="steps">
+                @for (step of media.steps; track step.label) {
+                  <li>
+                    <strong>{{ step.label }}</strong>
+                    <span>{{ step.description }}</span>
+                  </li>
+                }
+              </ol>
             }
-            @if (p.frontendRepo) {
-              <a [href]="p.frontendRepo" target="_blank" rel="noopener">Frontend</a>
-            }
-            @if (p.backendRepo) {
-              <a [href]="p.backendRepo" target="_blank" rel="noopener">Backend</a>
-            }
-            @if (!p.frontendRepo && !p.backendRepo && p.repo) {
-              <a [href]="p.repo" target="_blank" rel="noopener">Source</a>
+            @if (media.mermaid) {
+              <div class="diagram">
+                <app-mermaid-diagram [chart]="media.mermaid" />
+              </div>
             }
           </section>
-          <section class="ask-card">
-            <h2>Need similar work?</h2>
-            <p>Send a brief and I will price it against this kind of project.</p>
-            <a routerLink="/contact" class="ask-button">Request a pricing analysis</a>
+        }
+
+        @if (v.screens.length) {
+          <section class="block" aria-labelledby="screens-title">
+            <div class="block-head">
+              <p class="eyebrow">Screens</p>
+              <h2 id="screens-title">More from the live site</h2>
+            </div>
+            <div class="screens" [class.single]="v.screens.length === 1">
+              @for (shot of v.screens; track shot) {
+                <a class="browser screen" [href]="shot" target="_blank" rel="noopener" [attr.aria-label]="'Open ' + v.name + ' screenshot full size'">
+                  <div class="browser-bar" aria-hidden="true">
+                    <span class="dots"><i></i><i></i><i></i></span>
+                  </div>
+                  <img [src]="shot" [alt]="v.name + ' screen'" loading="lazy" />
+                </a>
+              }
+            </div>
           </section>
-        </aside>
-      </div>
+        }
+
+        @if (media.video) {
+          <section class="block" aria-label="Product walkthrough">
+            <div class="browser video-frame">
+              <video [poster]="media.poster || media.image" controls playsinline preload="metadata">
+                <source [src]="media.video" [type]="media.video.endsWith('.webm') ? 'video/webm' : 'video/mp4'" />
+              </video>
+            </div>
+          </section>
+        }
+
+        @if (p.tags.length || p.techDetails?.length) {
+          <section class="block tech" aria-labelledby="tech-title">
+            <div class="block-head">
+              <p class="eyebrow">Technology</p>
+              <h2 id="tech-title">Built with</h2>
+            </div>
+            @if (p.tags.length) {
+              <ul class="chips">
+                @for (tag of p.tags; track tag) {
+                  <li>{{ tag }}</li>
+                }
+              </ul>
+            }
+            @if (p.techDetails?.length) {
+              <div class="notes">
+                @for (note of p.techDetails; track note.title) {
+                  <div class="note">
+                    <h3>{{ note.title }}</h3>
+                    <p>{{ note.description }}</p>
+                  </div>
+                }
+              </div>
+            }
+          </section>
+        }
+
+        <section class="cta" aria-labelledby="cta-title">
+          <div>
+            <h2 id="cta-title">Want something like this for your business?</h2>
+            <p>Tell me what you need. I will reply with a plan, a timeline and a clear price before any work starts.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="button primary" routerLink="/contact">Get a free quote</a>
+            <a class="quiet-link" routerLink="/work">← See all work</a>
+          </div>
+        </section>
+      }
     }
   </main>
+  <footer>
+    <span>© {{ year }} Pratyush Mishra</span>
+    <nav aria-label="Site">
+      <a routerLink="/work">Work</a><a routerLink="/about">About</a><a routerLink="/contact">Contact</a
+      ><a routerLink="/terms">Terms</a><a routerLink="/privacy">Privacy</a>
+    </nav>
+  </footer>
 </div>

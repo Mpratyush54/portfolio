@@ -67,6 +67,36 @@ describe('Project enquiry form', () => {
     http.expectOne((req) => req.url.endsWith('/contact')).flush({ success: true });
     expect(component.status).toBe('success');
   });
+  it('leads with name, email and the project question, with the enquiry type optional', () => {
+    const { fixture, http } = setup();
+    const el: HTMLElement = fixture.nativeElement;
+    const fields = [...el.querySelectorAll('input:not([name="website"]),select,textarea')].map(
+      (f) => f.getAttribute('name'),
+    );
+    expect(fields.slice(0, 3)).toEqual(['name', 'email', 'message']);
+    expect(el.querySelector('select')).toBeNull();
+    expect(el.querySelector('label[for="contact-message"]')!.textContent).toContain(
+      'What do you need built?',
+    );
+    expect(el.textContent).not.toMatch(/pricing analysis/i);
+    expect(el.querySelector('button[type="submit"]')!.textContent!.trim()).toBe('Get a free quote');
+    http.expectNone((req) => req.url.endsWith('/contact'));
+  });
+  it('sends the plain-language "just a question" choice with the existing intent value', () => {
+    const { component, http } = setup();
+    component.intent = 'hi';
+    component.sendSimple();
+    const request = http.expectOne((req) => req.url.endsWith('/contact'));
+    expect(request.request.body).toEqual({
+      intent: 'hi',
+      name: 'Alex Client',
+      email: 'alex@example.com',
+      phone: '',
+      message: 'Please build a five page website.',
+      website: '',
+    });
+    request.flush({ success: true });
+  });
   it('rejects invalid optional phone numbers without sending the form', () => {
     const { component, http } = setup();
     component.data.phone = '123';

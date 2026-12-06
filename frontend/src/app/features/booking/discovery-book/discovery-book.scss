@@ -597,3 +597,69 @@
   font-weight: 600;
   color: #f0f3fa;
 }
+
+.offline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 6px;
+  padding: 18px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  p {
+    margin: 0;
+    color: rgba(214, 220, 232, 0.85);
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+}
+
+.offline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.offline-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 180px;
+  width: auto;
+  background: #d3eaff;
+  color: #10131a;
+  text-decoration: none;
+
+  &:hover {
+    background: #e8f4ff;
+  }
+}
+
+.offline-retry {
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #e3e8f2;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+.offline-mail {
+  font-size: 0.82rem !important;
+  color: rgba(180, 186, 200, 0.75) !important;
+
+  a {
+    color: #c9e5f4;
+  }
+}

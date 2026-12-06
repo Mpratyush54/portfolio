@@ -1,0 +1,110 @@
+<app-public-header active="about" />
+<main class="about-page">
+  <section class="hero" aria-labelledby="about-title">
+    <p class="eyebrow">About</p>
+    <h1 id="about-title">I build the software your business runs on.</h1>
+    <p class="lead">
+      I'm Pratyush Mishra, a backend and full-stack engineer. I design, build and host web apps for
+      businesses, and keep them running after launch.
+    </p>
+    <div class="hero-actions">
+      <a routerLink="/contact" class="btn-primary">{{ cta }}</a>
+      <a routerLink="/work" class="btn-quiet">See past work →</a>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="offer-title">
+    <h2 id="offer-title" class="block-title">What I build</h2>
+    <ul class="offer-grid">
+      @for (o of offers; track o.title) {
+        <li class="offer">
+          <h3>{{ o.title }}</h3>
+          <p>{{ o.text }}</p>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="block" aria-labelledby="process-title">
+    <h2 id="process-title" class="block-title">How a project works</h2>
+    <ol class="steps">
+      @for (s of steps; track s.title; let i = $index) {
+        <li class="step">
+          <span class="step-num" aria-hidden="true">{{ i + 1 }}</span>
+          <div>
+            <h3>{{ s.title }}</h3>
+            <p>{{ s.text }}</p>
+          </div>
+        </li>
+      }
+    </ol>
+    <p class="block-note">
+      Want to see what a quote looks like? <a routerLink="/sample-quotation">View a sample quotation</a>.
+    </p>
+  </section>
+
+  <section class="block bio-block" aria-labelledby="bio-title">
+    <div class="bio">
+      <h2 id="bio-title" class="block-title">A bit about me</h2>
+      <p>
+        My strength is the part users never see: APIs, data, payments, realtime features and the
+        infrastructure underneath. When a product needs a full front end too, I take it all the way
+        through, so you deal with one person from brief to launch.
+      </p>
+      <p>
+        I have led a development team at CAPS and built products for clients such as Dive Into Self.
+        Every project is handled by me personally.
+      </p>
+    </div>
+    <ul class="credentials" aria-label="Credentials">
+      <li class="credential">
+        <img
+          src="/images/badges/azure-ai-fundamentals.svg"
+          alt=""
+          width="56"
+          height="56"
+          loading="lazy"
+        />
+        <div>
+          <p class="cred-kicker">Microsoft Certified</p>
+          <p class="cred-title">Azure AI Fundamentals (AI-901)</p>
+        </div>
+      </li>
+      <li class="credential">
+        <span class="odoo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <div>
+          <p class="cred-kicker">Odoo × NMIT hackathon</p>
+          <p class="cred-title">2nd runner-up, 24-hour build</p>
+          <a
+            class="cred-link"
+            href="https://github.com/Mpratyush54/oddo-hackathon"
+            target="_blank"
+            rel="noopener"
+            >View the project ↗</a
+          >
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="block tools-block" aria-labelledby="tools-title">
+    <h2 id="tools-title" class="tools-title">Tools I use</h2>
+    <p class="tools">
+      @for (t of tools; track t; let last = $last) {
+        <span>{{ t }}</span>
+        @if (!last) {
+          <span class="dot" aria-hidden="true">·</span>
+        }
+      }
+    </p>
+  </section>
+
+  <section class="closing" aria-labelledby="closing-title">
+    <h2 id="closing-title">Have something you need built?</h2>
+    <p>
+      Tell me what it should do. You'll get a free written quote by email — no call needed.
+    </p>
+    <a routerLink="/contact" class="btn-primary">{{ cta }}</a>
+  </section>
+</main>
+<app-site-footer [showCta]="false" />

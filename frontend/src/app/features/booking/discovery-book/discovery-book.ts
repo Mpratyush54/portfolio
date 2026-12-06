@@ -1,6 +1,7 @@
 import { Component, EventEmitter, OnInit, Output, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AnalyticsService } from '../../../core/analytics/analytics.service';
 import { looksLikeEmail } from '../../../core/schemas';
@@ -33,7 +34,7 @@ declare global {
 @Component({
   selector: 'app-discovery-book',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './discovery-book.html',
   styleUrl: './discovery-book.scss',
 })
@@ -102,6 +103,7 @@ export class DiscoveryBookComponent implements OnInit {
 
   get title(): string {
     if (this.done) return 'Talk soon.';
+    if (!this.loading && !this.cfg) return 'Booking is offline right now';
     if (!this.loading && this.cfg && !this.paymentsReady) return 'No slots available';
     if (this.step === 'checkout') return 'Checkout';
     if (this.step === 'details') return 'A few details';
@@ -272,7 +274,9 @@ export class DiscoveryBookComponent implements OnInit {
       },
       error: () => {
         this.loading = false;
-        this.error = 'Could not load times. Try again shortly.';
+        // First load failed: the template shows a friendly fallback to the contact form.
+        // On a later refresh, keep the calendar and show a short inline note instead.
+        if (this.cfg) this.error = 'Times could not be refreshed. Please try again in a moment.';
         this.cdr.markForCheck();
       },
     });

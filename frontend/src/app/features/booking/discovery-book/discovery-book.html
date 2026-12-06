@@ -30,7 +30,19 @@
   } @else if (loading) {
     <p class="muted">Loading times…</p>
   } @else if (!cfg) {
-    <p class="err">{{ error || 'Could not load booking.' }}</p>
+    <div class="offline" role="status">
+      <p>
+        Online booking couldn't load just now. You don't need to wait for it: send a message
+        instead and I'll reply personally, with a free quote if you have a project in mind.
+      </p>
+      <div class="offline-actions">
+        <a class="pay offline-primary" routerLink="/contact">Get a free quote</a>
+        <button type="button" class="offline-retry" (click)="loadSlots()">Try again</button>
+      </div>
+      <p class="offline-mail">
+        Or email <a [href]="'mailto:' + bookingEmail">{{ bookingEmail }}</a>
+      </p>
+    </div>
   } @else if (step === 'time' || !paymentsReady) {
     @if (!paymentsReady) {
       <div class="availability-summary" role="status">

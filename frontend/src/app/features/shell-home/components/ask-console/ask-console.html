@@ -1,68 +1,116 @@
 @if (isOpen) {
   <div class="ask-overlay" (click)="close()" role="presentation">
-    <div class="ask-modal" appDialogFocus="input" (dialogDismiss)="close()" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="Ask Bud console">
+    <div class="ask-modal" appDialogFocus=".ask-field" (dialogDismiss)="close()" (click)="$event.stopPropagation()"
+      role="dialog" aria-modal="true" aria-labelledby="ask-title">
       <header class="ask-head">
         <div>
-          <p class="ask-kicker">console</p>
-          <h2 class="ask-title">ask bud</h2>
+          <p class="ask-kicker">free written quote</p>
+          <h2 class="ask-title" id="ask-title">ask bud</h2>
         </div>
-        <button type="button" class="ask-x" (click)="close()" aria-label="Close">×</button>
+        <button type="button" class="ask-x" (click)="close()" aria-label="Close chat">×</button>
       </header>
 
-      <div class="ask-body" #bodyEl>
-        @for (line of lines; track $index) {
-          <div class="ask-line" [attr.data-kind]="line.kind">
-            @if (line.kind === 'cmd') {
-              <div class="ask-row">
-                <span class="prompt">›</span>
-                <span class="cmd-text">{{ line.text }}</span>
-              </div>
-            } @else if (line.kind === 'you') {
-              <div class="ask-row you">
-                <span class="prompt">you</span>
-                <span>{{ line.text }}</span>
-              </div>
-            } @else if (line.kind === 'bud') {
-              <div class="ask-row bud">
-                <span class="avatar">B</span>
-                <span class="bubble" [innerHTML]="line.text"></span>
-              </div>
+      <div class="ask-body" #bodyEl role="log" aria-live="polite" aria-label="Chat with Bud">
+        @for (m of messages(); track $index) {
+          <div class="ask-line" [attr.data-from]="m.from">
+            @if (m.from === 'you') {
+              <div class="ask-row you"><span class="you-bubble">{{ m.text }}</span></div>
             } @else {
-              <div class="ask-row" [class.err]="line.kind === 'err'" [innerHTML]="line.text"></div>
+              <div class="ask-row bud">
+                <span class="avatar" aria-hidden="true">B</span>
+                @if (m.variant === 'summary') {
+                  <div class="bubble summary">
+                    <p>{{ m.text }}</p>
+                    <dl>
+                      @for (f of editable; track f) {
+                        <div class="sum-row">
+                          <dt>{{ fieldLabel[f] }}</dt>
+                          <dd>{{ lead()[f] || '—' }}</dd>
+                        </div>
+                      }
+                    </dl>
+                  </div>
+                } @else if (m.variant === 'error') {
+                  <div class="bubble error">
+                    Sorry, your message didn't go through. Please try again, use the
+                    <a routerLink="/contact" (click)="close()">contact page</a>, or email
+                    <a [href]="'mailto:' + email">{{ email }}</a>.
+                  </div>
+                } @else {
+                  <span class="bubble">{{ m.text }}</span>
+                }
+              </div>
             }
           </div>
         }
 
-        <div class="ask-input-row">
-          <span class="prompt">›</span>
-          <input
-            #inputEl
-            class="ask-field"
-            aria-label="Ask Bud a question or command"
-            [value]="input"
-            (input)="onInput($any($event.target).value)"
-            (keydown.enter)="submit()"
-            placeholder="ask a question or type a command…"
-            autocomplete="off"
-            spellcheck="false"
-          />
-        </div>
+        @if (step() === 'sending') {
+          <div class="ask-line">
+            <div class="ask-row bud">
+              <span class="avatar" aria-hidden="true">B</span>
+              <span class="bubble sending">Sending to Pratyush…</span>
+            </div>
+          </div>
+        }
+      </div>
 
-        @if (suggestions.length) {
-          <div class="ask-sugs">
-            @for (s of suggestions; track s.key; let i = $index) {
-              <button type="button" class="sug" [class.on]="i === selIdx" (click)="pickSuggestion(s.key)">
-                <span>{{ s.key }}</span>
-                <span class="sug-desc">{{ s.desc }}</span>
-              </button>
+      <div class="ask-dock">
+        @if (asking()) {
+          @if (quickReplies().length) {
+            <div class="ask-quick" role="group" aria-label="Quick replies">
+              @for (q of quickReplies(); track q) {
+                <button type="button" class="quick" (click)="pick(q)">{{ q }}</button>
+              }
+            </div>
+          }
+          <form class="ask-input-row" (submit)="$event.preventDefault(); submit()">
+            @if (multiline()) {
+              <textarea #inputEl class="ask-field" rows="2" maxlength="4000"
+                aria-label="Describe your project" [attr.aria-describedby]="hint() ? 'ask-hint' : null"
+                [value]="input" (input)="input = $any($event.target).value; hint.set('')"
+                (keydown.enter)="onEnter($event)" [placeholder]="placeholder()"></textarea>
+            } @else {
+              <input #inputEl class="ask-field"
+                [attr.aria-label]="inputLabel()"
+                [attr.aria-describedby]="hint() ? 'ask-hint' : null"
+                [attr.type]="step() === 'email' ? 'email' : step() === 'phone' ? 'tel' : 'text'"
+                [attr.autocomplete]="step() === 'name' ? 'name' : step() === 'email' ? 'email' : step() === 'phone' ? 'tel' : 'off'"
+                [value]="input" (input)="input = $any($event.target).value; hint.set('')"
+                (keydown.enter)="onEnter($event)" [placeholder]="placeholder()" spellcheck="false" />
             }
+            <button type="submit" class="ask-send" aria-label="Send answer">↵</button>
+          </form>
+          @if (hint()) {
+            <p class="ask-hint" id="ask-hint" role="alert">{{ hint() }}</p>
+          }
+        } @else if (step() === 'review' || step() === 'failed') {
+          @if (editing()) {
+            <div class="ask-quick" role="group" aria-label="Which detail do you want to change?">
+              @for (f of editable; track f) {
+                <button type="button" class="quick" (click)="editField(f)">{{ fieldLabel[f] }}</button>
+              }
+            </div>
+          } @else {
+            <div class="ask-actions">
+              <button type="button" class="act primary" (click)="send()">{{ step() === 'failed' ? 'Try again' : 'Send' }}</button>
+              <button type="button" class="act" (click)="startEdit()">Edit</button>
+            </div>
+          }
+        } @else if (step() === 'sending') {
+          <div class="ask-actions">
+            <button type="button" class="act primary" disabled>Sending…</button>
+          </div>
+        } @else if (step() === 'done') {
+          <div class="ask-actions">
+            <button type="button" class="act primary" (click)="close()">Close</button>
+            <button type="button" class="act" (click)="restart()">Start another</button>
           </div>
         }
       </div>
 
       <footer class="ask-foot">
-        <span>questions + commands in one place</span>
-        <span><kbd>enter</kbd> run · <kbd>esc</kbd> close</span>
+        <span>goes straight to pratyush · no ai</span>
+        <span><kbd>enter</kbd> send · <kbd>esc</kbd> close</span>
       </footer>
     </div>
   </div>

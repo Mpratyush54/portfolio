@@ -1,31 +1,22 @@
 <form
   class="contact-form"
   (ngSubmit)="sendSimple()"
-  aria-label="Project enquiry"
+  aria-label="Request a free quote"
   [attr.aria-busy]="status === 'sending'"
 >
   @if (status === 'success') {
     <div class="success-state">
-      <h2>Enquiry received</h2>
+      <h2>Thanks — message received</h2>
       <p role="status">{{ statusMessage }}</p>
-      <button type="button" class="submit-button" (click)="reset()">Send another enquiry</button>
+      <button type="button" class="submit-button secondary" (click)="reset()">
+        Send another message
+      </button>
     </div>
   } @else {
     <div class="form-heading">
-      <h2>Pricing analysis</h2>
-      <p>Share the brief. I will compare it with past work and reply with a price.</p>
+      <h2>Get a free quote</h2>
+      <p>No call or technical brief needed. I reply personally.</p>
     </div>
-    <label for="contact-reason">Enquiry type</label>
-    <select
-      id="contact-reason"
-      name="intent"
-      [(ngModel)]="intent"
-      required
-      [disabled]="status === 'sending'"
-    >
-      <option value="freelance">Pricing analysis</option>
-      <option value="hi">General question</option>
-    </select>
     <div class="field-grid">
       <div>
         <label for="contact-name">Your name</label
@@ -54,6 +45,17 @@
         />
       </div>
     </div>
+    <label for="contact-message">What do you need built?</label
+    ><textarea
+      id="contact-message"
+      name="message"
+      [(ngModel)]="data.message"
+      required
+      maxlength="5000"
+      rows="6"
+      placeholder="For example: a booking system for my clinic, an admin dashboard for our orders, or fixes to an existing app. A rough timeline or budget helps if you have one."
+      [disabled]="status === 'sending'"
+    ></textarea>
     <label for="contact-phone">Phone number <span>(optional)</span></label
     ><input
       id="contact-phone"
@@ -64,28 +66,32 @@
       autocomplete="tel"
       [disabled]="status === 'sending'"
     />
-    <label for="contact-message">Project details or question</label
-    ><textarea
-      id="contact-message"
-      name="message"
-      [(ngModel)]="data.message"
-      required
-      maxlength="5000"
-      rows="5"
-      placeholder="What do you need built or reviewed? Include your timeline and any important requirements."
-      [disabled]="status === 'sending'"
-    ></textarea>
+    <fieldset class="intent-choice" [disabled]="status === 'sending'">
+      <legend>This is about <span>(optional)</span></legend>
+      <div class="intent-options">
+        <label class="intent-option"
+          ><input type="radio" name="intent" value="freelance" [(ngModel)]="intent" /><span
+            >A project I want built</span
+          ></label
+        >
+        <label class="intent-option"
+          ><input type="radio" name="intent" value="hi" [(ngModel)]="intent" /><span
+            >Just a question</span
+          ></label
+        >
+      </div>
+    </fieldset>
     <div class="hp-field" aria-hidden="true">
       <input name="website" [(ngModel)]="website" tabindex="-1" autocomplete="off" />
     </div>
     @if (statusMessage) {
       <p class="form-error" role="alert">{{ statusMessage }}</p>
     }
-    <p class="privacy-note">
-      Your details are used to respond to this enquiry. <a routerLink="/privacy">Privacy policy</a>
-    </p>
     <button type="submit" class="submit-button" [disabled]="status === 'sending'">
-      {{ status === 'sending' ? 'Sending enquiry…' : 'Send enquiry' }}
+      {{ status === 'sending' ? 'Sending…' : intent === 'hi' ? 'Send question' : 'Get a free quote' }}
     </button>
+    <p class="privacy-note">
+      Your details are only used to reply to you. <a routerLink="/privacy">Privacy policy</a>
+    </p>
   }
 </form>

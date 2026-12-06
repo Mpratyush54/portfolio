@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { firstValueFrom } from 'rxjs';
-import { PublicHeaderComponent } from '../../../../shared/ui/public-header/public-header';
+import { PublicHeaderComponent, QUOTE_CTA } from '../../../../shared/ui/public-header/public-header';
+import { SiteFooterComponent } from '../../../../shared/ui/site-footer/site-footer';
 import { ApiService } from '../../data/projects.service';
 import { FALLBACK_PROJECTS, workGroup, workKindLabel } from '../../data/project-catalog';
 import { workMedia } from '../../data/work-media';
@@ -11,7 +12,7 @@ import { Project } from '../../models/project.model';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, RouterLink, PublicHeaderComponent],
+  imports: [CommonModule, RouterLink, PublicHeaderComponent, SiteFooterComponent],
   templateUrl: './work.html',
   styleUrl: './work.scss',
 })
@@ -22,11 +23,12 @@ export class WorkComponent implements OnInit {
   projects = signal<Project[]>([]);
   error = signal(false);
   loading = signal(true);
-  /** Client work with a screenshot leads: it is the proof a new client looks for. */
+  readonly cta = QUOTE_CTA;
+  /** The two strongest client builds lead; the rest sit under "More work". */
   get featured(): Project[] {
     return this.projects()
       .filter((p) => workGroup(p) === 'client' && this.thumb(p))
-      .slice(0, 3);
+      .slice(0, 2);
   }
 
   get products(): Project[] {
@@ -83,17 +85,12 @@ export class WorkComponent implements OnInit {
     return workMedia(project).image;
   }
 
-  showProjects() {
-    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-
   async ngOnInit() {
     this.title.setTitle('Work | Pratyush Mishra');
     this.meta.updateTag({
       name: 'description',
       content:
-        'Client websites, business systems and products built and run by Pratyush Mishra. See live work, then request a written price for your project.',
+        'Client websites, business systems and products built and run by Pratyush Mishra. See live work, then get a free written quote for your project.',
     });
     await this.load();
   }

@@ -65,7 +65,10 @@ export const routes: Routes = [
   { path: 'projects', redirectTo: 'work', pathMatch: 'full' },
   { path: 'projects/systems', redirectTo: 'work', pathMatch: 'full' },
   { path: 'projects/:id', redirectTo: 'work/:id', pathMatch: 'full' },
-  { path: 'about', component: HomeComponent },
+  {
+    path: 'about',
+    loadComponent: () => import('./features/about/about/about').then((m) => m.AboutComponent),
+  },
   {
     path: 'contact',
     loadComponent: () =>

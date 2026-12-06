@@ -201,6 +201,9 @@ export class HeroSceneComponent implements AfterViewInit, OnDestroy {
     // Parent shell is already interactive — this flag is a soft badge only
     this.loadingChange.emit(true);
     try {
+      // Start the robot download now so it overlaps the Three.js chunk loads
+      // instead of waiting behind them.
+      const robotBytes = loadModelBuffer(HOME_ASSETS.models.robot);
       // Yield so first paint / nav clicks land before we parse Three.js
       await this.wait(0);
       if (this.destroyed) return;
@@ -216,7 +219,7 @@ export class HeroSceneComponent implements AfterViewInit, OnDestroy {
       // OrbitControls only when the user enables play mode (saves parse work on first paint)
       this.setOrbitEnabled(false);
 
-      const { fromCache } = await this.loadRobot(GLTFLoader);
+      const { fromCache } = await this.loadRobot(GLTFLoader, robotBytes);
       if (this.destroyed) return;
       this.buildEnvironment(T);
       this.started = true;
@@ -1294,7 +1297,10 @@ export class HeroSceneComponent implements AfterViewInit, OnDestroy {
     this.controls.addEventListener('end', () => { this.isDragging = false; });
   }
 
-  private async loadRobot(GLTFLoader: any): Promise<{ fromCache: boolean }> {
+  private async loadRobot(
+    GLTFLoader: any,
+    bytes: ReturnType<typeof loadModelBuffer> = loadModelBuffer(HOME_ASSETS.models.robot),
+  ): Promise<{ fromCache: boolean }> {
     const url = HOME_ASSETS.models.robot;
     const loader = new GLTFLoader();
 
@@ -1307,7 +1313,7 @@ export class HeroSceneComponent implements AfterViewInit, OnDestroy {
       console.warn('MeshoptDecoder unavailable', e);
     }
 
-    const { buffer, fromCache } = await loadModelBuffer(url);
+    const { buffer, fromCache } = await bytes;
 
     const gltf = buffer
       ? await new Promise<any>((resolve, reject) => {

@@ -206,3 +206,50 @@ jobs:
             -H "Content-Type: application/json" \
             "${ARGOCD_URL}/api/v1/applications/portfolio?refresh=hard" >/dev/null
           echo "Argo refreshed; automated sync will reconcile the latest main revision."
+
+      # Optional: needs repo secrets CLOUDFLARE_ZONE_ID + CLOUDFLARE_API_TOKEN (Zone > Cache Purge).
+      # Purges only after production serves this commit's model bytes, so the edge
+      # can't refill with the old release while Argo is still rolling out.
+      - name: Purge changed 3D models from Cloudflare
+        if: steps.publish.outputs.published == 'true'
+        env:
+          CF_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BEFORE_SHA: ${{ github.event.before }}
+          SITE_URL: https://pratyushes.dev
+        run: |
+          set -euo pipefail
+          if [ -z "${CF_ZONE_ID}" ] || [ -z "${CF_API_TOKEN}" ]; then
+            echo "No Cloudflare purge secrets; the edge copy expires on its own TTL."
+            exit 0
+          fi
+          if git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            changed=$(git diff --name-only "${BEFORE_SHA}" HEAD -- frontend/public/models | grep '\.glb$' || true)
+          else
+            changed=$(ls frontend/public/models/*.glb)
+          fi
+          if [ -z "${changed}" ]; then
+            echo "No model changes in this push."
+            exit 0
+          fi
+          urls=()
+          for f in ${changed}; do
+            [ -f "$f" ] || continue
+            name=$(basename "$f")
+            want=$(sha256sum "$f" | cut -d' ' -f1)
+            for i in $(seq 1 60); do
+              # Unique query string per attempt, so the edge cache can't answer it.
+              got=$(curl -fsS --max-time 60 "${SITE_URL}/models/${name}?deploy=${GITHUB_SHA}-${i}" | sha256sum | cut -d' ' -f1 || true)
+              [ "$got" = "$want" ] && break
+              if [ "$i" = 60 ]; then echo "::warning::${name} not live after 15 min; skipping purge"; exit 0; fi
+              sleep 15
+            done
+            urls+=("${SITE_URL}/models/${name}")
+          done
+          body=$(printf '%s\n' "${urls[@]}" | jq -R . | jq -cs '{files: .}')
+          curl -fsS --max-time 30 -X POST \
+            -H "Authorization: Bearer ${CF_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            "https://api.cloudflare.com/client/v4/zones/${CF_ZONE_ID}/purge_cache" \
+            --data "${body}" >/dev/null
+          echo "Purged: ${urls[*]}"

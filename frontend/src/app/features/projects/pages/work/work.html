@@ -25,7 +25,11 @@
           <p class="eyebrow">01 / Past projects</p>
           <h2>What I have shipped</h2>
         </div>
-        <p>Development covers apps and backends.<br />Cloud covers platforms and operations.</p>
+        @if (!loading() && projects().length) {
+          <p class="tally">
+            {{ projects().length }} projects · <span class="live-dot" aria-hidden="true"></span>{{ liveCount() }} live in production
+          </p>
+        }
       </div>
       <div class="filters" role="tablist" aria-label="Work type">
         @for (filter of filters; track filter.id) {
@@ -50,27 +54,79 @@
       } @else if (!visible.length) {
         <p>No projects in this group yet.</p>
       } @else {
-        <div class="project-list">
-          @for (project of visible; track project._id; let i = $index) {
-            <a class="project-row" [routerLink]="['/work', project._id]">
-              <span class="row-index">{{ (i + 1).toString().padStart(2, '0') }}</span>
-              @if (thumb(project); as image) {
-                <img class="row-thumb" [src]="image" [alt]="project.title + ' product'" />
-              }
-              <div class="row-copy">
-                <div class="row-title-line">
-                  <h3>{{ project.title }}</h3>
-                  <span class="row-meta">{{ statusLine(project) }}</span>
+        @if (featured.length) {
+          <div class="featured-grid">
+            @for (project of featured; track project._id; let first = $first) {
+              <article class="feature-card" [class.lead-card]="first && featured.length !== 2">
+                <div class="card-media">
+                  <img [src]="thumb(project)" [alt]="name(project) + ' product screen'" loading="lazy" />
                 </div>
-                <p>{{ project.shortDescription }}</p>
-                @if (project.tags.length) {
-                  <p class="row-stack">{{ project.tags.slice(0, 6).join(' · ') }}</p>
+                <div class="card-body">
+                  <div class="card-top">
+                    <span class="status" [class.is-live]="isLive(project)">{{ statusLabel(project) }}</span>
+                    <span class="kind">{{ kindLabel(project) }}</span>
+                  </div>
+                  <h3>
+                    <a class="card-link" [routerLink]="['/work', project._id]">{{ name(project) }}</a>
+                  </h3>
+                  @if (tagline(project); as line) {
+                    <p class="tagline">{{ line }}</p>
+                  }
+                  <p class="summary">{{ project.shortDescription }}</p>
+                  @if (project.features.length) {
+                    <ul class="chips" aria-label="Highlights">
+                      @for (feature of project.features.slice(0, 3); track feature) {
+                        <li>{{ feature }}</li>
+                      }
+                    </ul>
+                  }
+                  <div class="card-actions">
+                    <span class="read-more" aria-hidden="true">Case study →</span>
+                    @if (liveUrl(project); as url) {
+                      <a class="live-link" [href]="url" target="_blank" rel="noopener">Visit live site ↗</a>
+                    }
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
+
+        <aside class="inline-cta" aria-label="Start a project">
+          <p><strong>Need something like this?</strong> Send the brief and get a written price.</p>
+          <a routerLink="/contact" class="button">Request a pricing analysis</a>
+        </aside>
+
+        @if (rest.length) {
+          <p class="more-heading">More projects</p>
+          <div class="compact-grid">
+            @for (project of rest; track project._id) {
+              <article class="compact-card">
+                <div class="card-top">
+                  <span class="status" [class.is-live]="isLive(project)">{{ statusLabel(project) }}</span>
+                  <span class="kind">{{ kindLabel(project) }}</span>
+                </div>
+                <h3>
+                  <a class="card-link" [routerLink]="['/work', project._id]">{{ name(project) }}</a>
+                </h3>
+                <p class="tagline">{{ tagline(project) || project.shortDescription }}</p>
+                @if (project.features.length) {
+                  <ul class="chips" aria-label="Highlights">
+                    @for (feature of project.features.slice(0, 3); track feature) {
+                      <li>{{ feature }}</li>
+                    }
+                  </ul>
                 }
-              </div>
-              <span class="row-arrow" aria-hidden="true">→</span>
-            </a>
-          }
-        </div>
+                <div class="card-actions">
+                  <span class="read-more" aria-hidden="true">Case study →</span>
+                  @if (liveUrl(project); as url) {
+                    <a class="live-link" [href]="url" target="_blank" rel="noopener">Live ↗</a>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        }
       }
     </section>
 

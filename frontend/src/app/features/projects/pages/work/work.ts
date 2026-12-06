@@ -33,15 +33,58 @@ export class WorkComponent implements OnInit {
     return filterWork(this.projects(), this.kind());
   }
 
+  /** Live work with a screenshot leads; everything keeps its curated order otherwise. */
+  private get ordered(): Project[] {
+    const score = (p: Project) => (this.thumb(p) ? 0 : 2) + (this.isLive(p) ? 0 : 1);
+    return this.visible
+      .map((project, index) => ({ project, index }))
+      .sort((a, b) => score(a.project) - score(b.project) || a.index - b.index)
+      .map(({ project }) => project);
+  }
+
+  get featured(): Project[] {
+    return this.ordered.filter((p) => this.thumb(p)).slice(0, 3);
+  }
+
+  get rest(): Project[] {
+    const shown = new Set(this.featured);
+    return this.ordered.filter((p) => !shown.has(p));
+  }
+
+  liveCount(): number {
+    return this.projects().filter((p) => this.isLive(p)).length;
+  }
+
+  isLive(project: Project): boolean {
+    return project.status?.phase === 'Production';
+  }
+
+  statusLabel(project: Project): string {
+    const phase = project.status?.phase;
+    if (phase === 'Production') return 'Live';
+    if (phase === 'Archived') return 'Archived';
+    return 'In progress';
+  }
+
+  /** "ClassStream — Live Education Platform" -> name "ClassStream", tagline "Live Education Platform". */
+  name(project: Project): string {
+    return project.title.split(/\s+[—–-]\s+/)[0];
+  }
+
+  tagline(project: Project): string {
+    const parts = project.title.split(/\s+[—–-]\s+/);
+    return parts.length > 1 ? parts.slice(1).join(' — ') : '';
+  }
+
+  liveUrl(project: Project): string | undefined {
+    const url = project.link || project.deployment?.url;
+    return url && /^https:\/\//.test(url) ? url : undefined;
+  }
+
   kindLabel = workKindLabel;
 
   thumb(project: Project): string | undefined {
     return workMedia(project).image;
-  }
-
-  statusLine(project: Project): string {
-    const phase = project.status?.phase;
-    return phase ? `${this.kindLabel(project)} · ${phase}` : this.kindLabel(project);
   }
 
   showProjects() {

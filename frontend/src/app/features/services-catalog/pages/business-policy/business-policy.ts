@@ -13,7 +13,7 @@ const policies: Record<
     sections: [
       {
         title: 'Services and project scope',
-        text: 'Services include business websites, backend/API development, DevOps deployment, AWS reviews and technical consultations. Package fees apply only to the listed deliverables and limits. Additional requirements require a written quotation accepted before work begins. Third-party hosting, domain, API and licence charges are separate unless expressly included.',
+        text: 'Services include web apps and portals, internal tools, SaaS products, hosting and support, and technical consultations. Project work is priced by a written quotation that lists the deliverables and limits, accepted before work begins. Additional requirements need a revised written quotation. Third-party hosting, domain, API and licence charges are separate unless expressly included.',
       },
       {
         title: 'Quotation and acceptance',
@@ -102,7 +102,7 @@ const policies: Record<
       },
       {
         title: 'Project delivery',
-        text: 'Project work starts after acceptance, the onboarding payment and receipt of the agreed inputs. Planning estimates for each base package are shown on the services page. The written quotation confirms the actual scope, schedule, dependencies and acceptance criteria. Missing content, credentials or approvals may change the schedule.',
+        text: 'Project work starts after acceptance, the onboarding payment and receipt of the agreed inputs. The written quotation confirms the actual scope, schedule, dependencies and acceptance criteria. Missing content, credentials or approvals may change the schedule.',
       },
       {
         title: 'Delivery evidence and approval',

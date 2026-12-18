@@ -1,5 +1,7 @@
 import { Component, inject, Renderer2, OnInit, effect } from '@angular/core';
 import { RouterOutlet, NavigationEnd, Router } from '@angular/router';
+import { DOCUMENT } from '@angular/common';
+import { Meta } from '@angular/platform-browser';
 import { filter } from 'rxjs';
 import { CustomCursorComponent } from './shared/ui/custom-cursor/custom-cursor';
 import { ConsentBannerComponent } from './shared/ui/consent-banner/consent-banner';
@@ -49,6 +51,29 @@ export class App implements OnInit {
     this.lockBody(this.isShell(this.router.url));
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((e: any) => {
       this.lockBody(this.isShell(e.urlAfterRedirects));
+      this.updateSeo(e.urlAfterRedirects);
+    });
+  }
+
+  private doc = inject(DOCUMENT);
+  private meta = inject(Meta);
+
+  /** Keep canonical/og:url on the current page and keep private pages out of search. */
+  private updateSeo(url: string): void {
+    const path = pathOnly(url);
+    const href = 'https://pratyushes.dev' + (path === '/' ? '/' : path.replace(/\/$/, ''));
+    let link = this.doc.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!link) {
+      link = this.doc.createElement('link');
+      link.rel = 'canonical';
+      this.doc.head.appendChild(link);
+    }
+    link.href = href;
+    this.meta.updateTag({ property: 'og:url', content: href });
+    const hidden = /^\/(admin|proposal|sample-quotation|404)(\/|$)/.test(path);
+    this.meta.updateTag({
+      name: 'robots',
+      content: hidden ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
     });
   }
 

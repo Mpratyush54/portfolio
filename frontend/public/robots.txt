@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /proposal
+Disallow: /sample-quotation
+Disallow: /api/
+
+Sitemap: https://pratyushes.dev/sitemap.xml

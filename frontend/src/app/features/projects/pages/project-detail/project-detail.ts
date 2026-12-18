@@ -1,7 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Title, Meta } from '@angular/platform-browser';
+import { PageSeoService } from '../../../../core/seo/page-seo.service';
 import { firstValueFrom } from 'rxjs';
 import { PublicHeaderComponent } from '../../../../shared/ui/public-header/public-header';
 import { ApiService } from '../../data/projects.service';
@@ -99,8 +99,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private api = inject(ApiService);
-  private title = inject(Title);
-  private meta = inject(Meta);
+  private seo = inject(PageSeoService);
   project = signal<Project | null>(null);
   view = signal<CaseStudyView | null>(null);
   loading = signal(true);
@@ -118,6 +117,8 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
       this.setProject(fallback);
       this.loading.set(false);
     }
+    // Prerendering uses the bundled catalog; the browser refreshes it from the API.
+    if (typeof window === 'undefined') return;
     try {
       this.setProject(await firstValueFrom(this.api.getProjectById(id)));
     } catch {
@@ -132,6 +133,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
   // Safari can keep a removed <video> playing until it is garbage collected,
   // so stop and unload it explicitly when leaving the page.
   ngOnDestroy() {
+    if (typeof window === 'undefined') return;
     this.host.nativeElement.querySelectorAll('video').forEach((video) => {
       video.pause();
       video.removeAttribute('src');
@@ -145,7 +147,10 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
     this.view.set(buildCaseStudy(row, this.media));
     this.project.set(row);
     const { name, tagline } = splitTitle(row.title);
-    this.title.setTitle(`${name}${tagline ? ': ' + tagline : ''} | Case study`);
-    this.meta.updateTag({ name: 'description', content: row.shortDescription });
+    const caseStudy = `${row.shortDescription} Case study by Pratyush Mishra.`;
+    this.seo.set(
+      `${name}${tagline ? ': ' + tagline : ''} | Case study`,
+      caseStudy.length <= 160 ? caseStudy : row.shortDescription,
+    );
   }
 }

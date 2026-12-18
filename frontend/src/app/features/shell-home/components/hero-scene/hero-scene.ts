@@ -166,6 +166,8 @@ export class HeroSceneComponent implements AfterViewInit, OnDestroy {
   }
 
   async ngAfterViewInit(): Promise<void> {
+    // WebGL only runs in the browser; the prerendered page ships the static markup.
+    if (typeof window === 'undefined') return;
     this.mobilePerf = this.isPhone();
     this.frameBudgetMs = this.mobilePerf ? 33 : 16.5;
 
@@ -191,6 +193,7 @@ export class HeroSceneComponent implements AfterViewInit, OnDestroy {
   }
 
   private async startScene(): Promise<void> {
+    if (typeof window === 'undefined') return;
     if (this.startPromise) return this.startPromise;
     this.startPromise = this.bootScene();
     return this.startPromise;
@@ -269,6 +272,7 @@ export class HeroSceneComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     this.paused = true;
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
     window.removeEventListener('resize', this.onResize);
     if (this.speechTimer) clearTimeout(this.speechTimer);

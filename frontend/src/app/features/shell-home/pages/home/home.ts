@@ -1,7 +1,8 @@
 import { Component, OnInit, OnDestroy, ViewChild, inject, effect, signal, HostListener } from '@angular/core';
 import { PrimaryNavigationComponent } from '../../../../shared/ui/primary-navigation/primary-navigation';
 import { CommonModule } from '@angular/common';
-import { DomSanitizer, SafeResourceUrl, Title, Meta } from '@angular/platform-browser';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { PageSeoService } from '../../../../core/seo/page-seo.service';
 import { Router, NavigationEnd, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { HeroSceneComponent } from '../../components/hero-scene/hero-scene';
@@ -37,8 +38,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   private net = inject(NetworkPerfService);
   ask = inject(AskService);
   private sanitizer = inject(DomSanitizer);
-  private pageTitle = inject(Title);
-  private pageMeta = inject(Meta);
+  private seo = inject(PageSeoService);
 
   /** Soft robot indicator only — never blocks the shell. */
   loading = signal(false);
@@ -155,8 +155,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   /** Home only renders at `/`; other views are their own routes. */
   private syncFromUrl(): void {
     if (this.router.url.split('?')[0] !== '/') return;
-    this.pageTitle.setTitle('Pratyush Mishra · web apps for businesses');
-    this.pageMeta.updateTag({ name: 'description', content: 'Pratyush Mishra builds web apps for businesses and keeps them running. See client work, then get a free quote for your project.' });
+    this.seo.set(
+      'Pratyush Mishra · Full-stack developer, web apps for businesses',
+      'Pratyush Mishra, full-stack developer in Bengaluru, builds web apps for businesses and keeps them running. See client work, then get a free quote.',
+    );
     this.shell.setView('home');
   }
 

@@ -12,6 +12,8 @@ export class RevealDirective implements AfterViewInit, OnDestroy {
   appRevealDelay = input(0);
 
   ngAfterViewInit(): void {
+    // Prerendered HTML stays visible; the browser adds the reveal animation.
+    if (typeof IntersectionObserver === 'undefined') return;
     const node = this.el.nativeElement;
     node.classList.add('reveal');
 

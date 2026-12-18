@@ -1,13 +1,15 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Title } from '@angular/platform-browser';
+import { PageSeoService } from '../../../../core/seo/page-seo.service';
 
 const policies: Record<
   string,
-  { title: string; intro: string; sections: { title: string; text: string }[] }
+  { title: string; description: string; intro: string; sections: { title: string; text: string }[] }
 > = {
   terms: {
     title: 'Terms of service',
+    description:
+      'Terms for software development and technical consulting by Pratyush Mishra: scope, written quotations, milestone payments, consultations, handover and support.',
     intro:
       'These terms explain the professional software development and technical consulting services offered by Pratyush Mishra through pratyushes.dev.',
     sections: [
@@ -39,6 +41,8 @@ const policies: Record<
   },
   refunds: {
     title: 'Cancellation and refunds',
+    description:
+      'How to cancel, reschedule or get a refund for a technical consultation or software project with Pratyush Mishra, and how long refunds take.',
     intro:
       'Contact developer@pratyushes.dev with your booking or quotation reference to request cancellation, rescheduling or a refund. Do not include payment credentials.',
     sections: [
@@ -66,6 +70,8 @@ const policies: Record<
   },
   privacy: {
     title: 'Privacy policy',
+    description:
+      'What information pratyushes.dev collects through enquiries and bookings, how Pratyush Mishra uses it, how long it is kept and how to ask for deletion.',
     intro:
       'Pratyush Mishra uses information submitted through this website to respond to enquiries and administer consultations and software development projects.',
     sections: [
@@ -93,6 +99,8 @@ const policies: Record<
   },
   delivery: {
     title: 'Service delivery',
+    description:
+      'How Pratyush Mishra delivers digital services: remote 30-minute consultations, project milestones, client approval, deployment and 30 days of defect support.',
     intro:
       'All offers on this website are professional digital services. No physical goods are shipped.',
     sections: [
@@ -126,6 +134,6 @@ export class BusinessPolicyComponent {
   private route = inject(ActivatedRoute);
   policy = policies[this.route.snapshot.data['policy']] || policies['terms'];
   constructor() {
-    inject(Title).setTitle(this.policy.title + ' | Pratyush Mishra');
+    inject(PageSeoService).set(this.policy.title + ' | Pratyush Mishra', this.policy.description);
   }
 }

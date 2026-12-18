@@ -1,6 +1,6 @@
 import { PublicHeaderComponent, QUOTE_CTA } from '../../../shared/ui/public-header/public-header';
 import { SiteFooterComponent } from '../../../shared/ui/site-footer/site-footer';
-import { Title, Meta } from '@angular/platform-browser';
+import { PageSeoService } from '../../../core/seo/page-seo.service';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -19,12 +19,10 @@ import { BudEventsService } from '../../../core/shell/bud-events.service';
 export class BookComponent {
   readonly cta = QUOTE_CTA;
   constructor() {
-    inject(Title).setTitle('Technical consultation | Pratyush Mishra');
-    inject(Meta).updateTag({
-      name: 'description',
-      content:
-        'A focused 30-minute technical consultation for project requirements, backend architecture and cloud deployment. View the fee, service scope and booking status.',
-    });
+    inject(PageSeoService).set(
+      'Technical consultation | Pratyush Mishra',
+      'A focused 30-minute technical consultation for project requirements, backend architecture and cloud deployment. View the fee, scope and booking status.',
+    );
   }
   private router = inject(Router);
   private shell = inject(ShellService);

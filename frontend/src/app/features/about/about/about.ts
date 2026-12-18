@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Meta, Title } from '@angular/platform-browser';
+import { PageSeoService } from '../../../core/seo/page-seo.service';
 import { PublicHeaderComponent, QUOTE_CTA } from '../../../shared/ui/public-header/public-header';
 import { SiteFooterComponent } from '../../../shared/ui/site-footer/site-footer';
 
@@ -68,11 +68,9 @@ export class AboutComponent {
   ];
 
   constructor() {
-    inject(Title).setTitle('About | Pratyush Mishra');
-    inject(Meta).updateTag({
-      name: 'description',
-      content:
-        'Pratyush Mishra builds, hosts and looks after web apps, internal tools and SaaS products for businesses. Fixed written quotes, weekly updates and a clean handover.',
-    });
+    inject(PageSeoService).set(
+      'About | Pratyush Mishra',
+      'Pratyush Mishra builds, hosts and looks after web apps, internal tools and SaaS for businesses. Fixed written quotes, weekly updates and a clean handover.',
+    );
   }
 }

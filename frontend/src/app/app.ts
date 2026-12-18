@@ -1,6 +1,6 @@
-import { Component, inject, Renderer2, OnInit, effect } from '@angular/core';
+import { Component, inject, Renderer2, OnInit, effect, PLATFORM_ID } from '@angular/core';
 import { RouterOutlet, NavigationEnd, Router } from '@angular/router';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Meta } from '@angular/platform-browser';
 import { filter } from 'rxjs';
 import { CustomCursorComponent } from './shared/ui/custom-cursor/custom-cursor';
@@ -38,12 +38,13 @@ export class App implements OnInit {
   private router = inject(Router);
   private renderer = inject(Renderer2);
   private sfx = inject(SfxService);
+  private browser = isPlatformBrowser(inject(PLATFORM_ID));
   get showCursor(): boolean {
-    return !this.simpleUi && !this.viewport.coarse() && this.isShell(this.router.url);
+    return this.browser && !this.simpleUi && !this.viewport.coarse() && this.isShell(this.router.url);
   }
 
   ngOnInit(): void {
-    this.renderer.addClass(document.documentElement, 'dark-mode');
+    this.renderer.addClass(this.doc.documentElement, 'dark-mode');
   }
 
   constructor() {
@@ -86,7 +87,8 @@ export class App implements OnInit {
   }
 
   private lockBody(shell: boolean): void {
-    if (shell && !this.simpleUi) this.renderer.setStyle(document.body, 'overflow', 'hidden');
-    else this.renderer.removeStyle(document.body, 'overflow');
+    if (!this.browser) return;
+    if (shell && !this.simpleUi) this.renderer.setStyle(this.doc.body, 'overflow', 'hidden');
+    else this.renderer.removeStyle(this.doc.body, 'overflow');
   }
 }

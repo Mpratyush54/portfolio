@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Title, Meta } from '@angular/platform-browser';
+import { PageSeoService } from '../../../../core/seo/page-seo.service';
 import { firstValueFrom } from 'rxjs';
 import { PublicHeaderComponent, QUOTE_CTA } from '../../../../shared/ui/public-header/public-header';
 import { SiteFooterComponent } from '../../../../shared/ui/site-footer/site-footer';
@@ -18,8 +18,7 @@ import { Project } from '../../models/project.model';
 })
 export class WorkComponent implements OnInit {
   private api = inject(ApiService);
-  private title = inject(Title);
-  private meta = inject(Meta);
+  private seo = inject(PageSeoService);
   projects = signal<Project[]>([]);
   error = signal(false);
   loading = signal(true);
@@ -86,18 +85,22 @@ export class WorkComponent implements OnInit {
   }
 
   async ngOnInit() {
-    this.title.setTitle('Work | Pratyush Mishra');
-    this.meta.updateTag({
-      name: 'description',
-      content:
-        'Client websites, business systems and products built and run by Pratyush Mishra. See live work, then get a free written quote for your project.',
-    });
+    this.seo.set(
+      'Work | Pratyush Mishra',
+      'Client websites, business systems and products built and run by Pratyush Mishra. See live work, then get a free written quote for your project.',
+    );
     await this.load();
   }
 
   async load() {
     this.error.set(false);
     this.loading.set(true);
+    // Prerendering uses the bundled catalog; the browser refreshes it from the API.
+    if (typeof window === 'undefined') {
+      this.projects.set(FALLBACK_PROJECTS);
+      this.loading.set(false);
+      return;
+    }
     try {
       const rows = await firstValueFrom(this.api.getProjects());
       this.projects.set(rows.length ? rows : FALLBACK_PROJECTS);

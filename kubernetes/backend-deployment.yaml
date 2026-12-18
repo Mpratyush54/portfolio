@@ -23,7 +23,7 @@ spec:
         tier: backend
       annotations:
         # Rewritten by CI on every main build so the pod template always changes
-        portfolio.pratyushes.dev/deploy-sha: "249e11382e49a816c26a07e4a358dfa97d0f1017"
+        portfolio.pratyushes.dev/deploy-sha: "e9451210acc908c1e0c88bef5634c7aad484e6d9"
         portfolio.pratyushes.dev/config-revision: "live-payments-2026-10-27-1"
     spec:
       imagePullSecrets:
@@ -31,7 +31,7 @@ spec:
       containers:
         - name: backend
           # Tag is rewritten by CI to the short git SHA after each build
-          image: ghcr.io/mpratyush54/portfolio-backend:249e11382e49a816c26a07e4a358dfa97d0f1017
+          image: ghcr.io/mpratyush54/portfolio-backend:e9451210acc908c1e0c88bef5634c7aad484e6d9
           imagePullPolicy: Always
           ports:
             - containerPort: 5000

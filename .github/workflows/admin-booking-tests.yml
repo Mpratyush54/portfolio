@@ -53,3 +53,6 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
+      - name: Prerendered pages are re-rendered, not hydrated (dead clicks otherwise)
+        run: node scripts/check-no-hydration.mjs
+        working-directory: frontend

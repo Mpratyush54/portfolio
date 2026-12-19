@@ -42,6 +42,9 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - name: Favicon is ours, not Angular's default
+        # sha256 of the stock Angular CLI favicon.ico (the red "A"); it shipped until Dec 2026.
+        run: test "$(sha256sum frontend/public/favicon.ico | cut -d' ' -f1)" != "f9102be80297c0529207607be5277b4f90bca89d65988fa1771b91c7894e815f"
       - name: Reject sensitive analytics properties
         run: node scripts/posthog/scan-analytics.mjs
       - name: Test PostHog operational tooling

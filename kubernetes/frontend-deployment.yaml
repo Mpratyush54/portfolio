@@ -23,7 +23,7 @@ spec:
         tier: frontend
       annotations:
         # Rewritten by CI on every main build so the pod template always changes
-        portfolio.pratyushes.dev/deploy-sha: "18eeb1f83a7c2f09892e31aaade23038477776e6"
+        portfolio.pratyushes.dev/deploy-sha: "cb457a1f04e9d6f2ea2c24dea9c7ba78ebd58271"
     spec:
       volumes:
         - name: analytics-config
@@ -39,7 +39,7 @@ spec:
               mountPath: /usr/share/nginx/html/browser/runtime
               readOnly: true
           # Tag is rewritten by CI to the short git SHA after each build
-          image: ghcr.io/mpratyush54/portfolio-frontend:18eeb1f83a7c2f09892e31aaade23038477776e6
+          image: ghcr.io/mpratyush54/portfolio-frontend:cb457a1f04e9d6f2ea2c24dea9c7ba78ebd58271
           imagePullPolicy: Always
           ports:
             - containerPort: 80

@@ -88,6 +88,19 @@
               </div>
             </section>
           }
+
+          @if (media.reading.length) {
+            <section class="story-section">
+              <h2>Read more</h2>
+              <div class="prose">
+                <ul class="built-list">
+                  @for (item of media.reading; track item.href) {
+                    <li><a class="inline-link" [href]="item.href">{{ item.label }}</a></li>
+                  }
+                </ul>
+              </div>
+            </section>
+          }
         </article>
 
         @if (media.mermaid || media.steps.length) {

@@ -103,7 +103,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
   project = signal<Project | null>(null);
   view = signal<CaseStudyView | null>(null);
   loading = signal(true);
-  media: WorkMedia = { gallery: [], mermaid: '', steps: [] };
+  media: WorkMedia = { gallery: [], mermaid: '', steps: [], reading: [] };
   readonly year = new Date().getFullYear();
 
   async ngOnInit() {

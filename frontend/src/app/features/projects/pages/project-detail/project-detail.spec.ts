@@ -34,7 +34,7 @@ describe('project detail case study', () => {
       category: 'Web',
       link: 'http://insecure.example',
     };
-    const view = buildCaseStudy(plain, { gallery: [], mermaid: '', steps: [] });
+    const view = buildCaseStudy(plain, { gallery: [], mermaid: '', steps: [], reading: [] });
     expect(view.eyebrow).toBe('Built for Acme');
     expect(view.problem).toEqual(['First.', 'Second.']);
     expect(view.built).toEqual(['A', 'B']);
@@ -48,5 +48,19 @@ describe('project detail case study', () => {
     expect(media.video).toBeUndefined();
     expect(media.poster).toBeUndefined();
     expect(media.gallery.some((src) => src.includes('platform'))).toBe(false);
+  });
+
+  it('links Cairn and Nexus to the guides on their own sites', () => {
+    const nexus = FALLBACK_PROJECTS.find((p) => p.title.startsWith('Nexus')) as Project;
+    expect(workMedia(cairn).reading.map((r) => r.href)).toEqual([
+      'https://cairnpaas.dev/compare/heroku',
+      'https://cairnpaas.dev/compare/coolify',
+      'https://cairnpaas.dev/compare/dokku',
+    ]);
+    expect(workMedia(nexus).reading.map((r) => r.href)).toEqual([
+      'https://nexus.pratyushes.dev/claude-code-memory',
+      'https://nexus.pratyushes.dev/cursor-vs-claude-code',
+      'https://nexus.pratyushes.dev/codex-vs-claude-code',
+    ]);
   });
 });

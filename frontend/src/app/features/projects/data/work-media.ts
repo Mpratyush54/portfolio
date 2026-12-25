@@ -7,6 +7,8 @@ export type WorkMedia = {
   poster?: string;
   mermaid: string;
   steps: { label: string; description: string }[];
+  /** Guides and comparisons published on the product's own site. */
+  reading: { label: string; href: string }[];
 };
 
 function keyFor(project: Project): string {
@@ -499,7 +501,20 @@ const STEPS: Record<string, { label: string; description: string }[]> = {
   ],
 };
 
-const MEDIA: Record<string, Omit<WorkMedia, 'mermaid' | 'steps'>> = {
+const READING: Record<string, { label: string; href: string }[]> = {
+  cairn: [
+    { label: 'Cairn vs Heroku', href: 'https://cairnpaas.dev/compare/heroku' },
+    { label: 'Cairn vs Coolify', href: 'https://cairnpaas.dev/compare/coolify' },
+    { label: 'Cairn vs Dokku', href: 'https://cairnpaas.dev/compare/dokku' },
+  ],
+  nexus: [
+    { label: 'Claude Code memory: built-in vs MCP memory servers', href: 'https://nexus.pratyushes.dev/claude-code-memory' },
+    { label: 'Cursor vs Claude Code: when to use each, and both', href: 'https://nexus.pratyushes.dev/cursor-vs-claude-code' },
+    { label: 'Codex vs Claude Code: when to use each, and both', href: 'https://nexus.pratyushes.dev/codex-vs-claude-code' },
+  ],
+};
+
+const MEDIA: Record<string, Omit<WorkMedia, 'mermaid' | 'steps' | 'reading'>> = {
   ovieracore: {
     image: '/images/work/ovieracore-live.jpg',
     gallery: ['/images/work/ovieracore-live.jpg', '/images/work/ovieracore-2.jpg', '/images/work/ovieracore-3.jpg'],
@@ -578,5 +593,6 @@ export function workMedia(project: Project): WorkMedia {
     // The numbered steps already tell a straight-line story; only draw hand-made diagrams.
     mermaid: DIAGRAMS[key] || '',
     steps: STEPS[key] || project.architecture?.steps || [],
+    reading: READING[key] || [],
   };
 }
